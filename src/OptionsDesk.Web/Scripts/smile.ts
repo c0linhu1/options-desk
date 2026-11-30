@@ -2,6 +2,8 @@
 // out-of-the-money side at each strike (puts below spot, calls above), where quotes are most liquid.
 // Data comes from the JSON block the view renders next to the chart.
 
+import { niceStep, niceTicks, pct, tickDecimals } from "./format.js";
+
 interface SmilePoint {
   strike: number;
   call: number;
@@ -32,16 +34,6 @@ function el<K extends keyof SVGElementTagNameMap>(name: K, attrs: Record<string,
   return node;
 }
 
-/** Round, evenly spaced tick values covering [min, max]. */
-export function niceTicks(min: number, max: number, target = 5): number[] {
-  const raw = (max - min) / target;
-  const magnitude = 10 ** Math.floor(Math.log10(raw));
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * magnitude).find((s) => s >= raw) ?? raw;
-  const ticks: number[] = [];
-  for (let t = Math.ceil(min / step) * step; t <= max + step * 1e-9; t += step) ticks.push(Number(t.toFixed(10)));
-  return ticks;
-}
-
 function render(svg: SVGSVGElement, data: SmileData): void {
   const width = svg.clientWidth;
   const height = svg.clientHeight;
@@ -62,8 +54,9 @@ function render(svg: SVGSVGElement, data: SmileData): void {
   const bottom = height - MARGIN.bottom;
   el("line", { class: "axis", x1: MARGIN.left, x2: width - MARGIN.right, y1: bottom, y2: bottom }, svg);
   el("line", { class: "axis", x1: MARGIN.left, x2: MARGIN.left, y1: MARGIN.top, y2: bottom }, svg);
+  const decimals = tickDecimals(niceStep(vMin, vMax, 4));
   for (const v of niceTicks(vMin, vMax, 4)) {
-    el("text", { x: MARGIN.left - 6, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = `${(v * 100).toFixed(0)}%`;
+    el("text", { x: MARGIN.left - 6, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = pct(v, decimals);
   }
   for (const k of niceTicks(kMin, kMax, 6)) {
     el("text", { x: x(k), y: bottom + 16, "text-anchor": "middle" }, svg).textContent = String(k);
