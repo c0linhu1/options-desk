@@ -31,6 +31,13 @@ export interface BookingResult {
   problems: string[];
 }
 
+export interface InstrumentMarket {
+  symbol: string;
+  bid: number;
+  ask: number;
+  mid: number;
+}
+
 export class ApiError extends Error {
   constructor(public readonly status: number, public readonly problems: string[]) {
     super(problems.join("; "));
@@ -63,4 +70,10 @@ export function impliedVol(symbol: string, price: number, signal?: AbortSignal):
 
 export function bookTrade(ticket: TradeTicket): Promise<BookingResult> {
   return postJson("/api/trades", ticket);
+}
+
+export async function quote(symbol: string): Promise<InstrumentMarket> {
+  const res = await fetch(`/api/quotes/${encodeURIComponent(symbol)}`);
+  if (!res.ok) throw new ApiError(res.status, [res.statusText]);
+  return (await res.json()) as InstrumentMarket;
 }
