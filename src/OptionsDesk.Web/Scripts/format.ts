@@ -35,3 +35,25 @@ export function quantityUnit(isOption: boolean): string {
 export function quantityForKind(current: string, wasOption: boolean, isOption: boolean): string {
   return isOption === wasOption ? current : String(defaultQuantity(isOption));
 }
+
+/** A round step (1, 2, 2.5 or 5 times a power of ten) that splits [min, max] into about `target` parts. */
+export function niceStep(min: number, max: number, target = 5): number {
+  const raw = (max - min) / target;
+  const magnitude = 10 ** Math.floor(Math.log10(raw));
+  return [1, 2, 2.5, 5, 10].map((m) => m * magnitude).find((s) => s >= raw) ?? raw;
+}
+
+/** Round, evenly spaced tick values covering [min, max]. */
+export function niceTicks(min: number, max: number, target = 5): number[] {
+  const step = niceStep(min, max, target);
+  const ticks: number[] = [];
+  for (let t = Math.ceil(min / step) * step; t <= max + step * 1e-9; t += step) ticks.push(Number(t.toFixed(10)));
+  return ticks;
+}
+
+/** Decimals a percent label needs so ticks `step` apart never print as the same text. */
+export function tickDecimals(step: number): number {
+  const pct = step * 100;
+  for (let d = 0; d < 4; d++) if (Math.abs(Math.round(pct * 10 ** d) - pct * 10 ** d) < 1e-6) return d;
+  return 3;
+}
