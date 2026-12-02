@@ -20,7 +20,13 @@
             <div class="fs-5 @Fmt.Sign(Model.Totals.Vega)">@Fmt.Money(Model.Totals.Vega)</div>
         </div>
     </div>
-    <div class="col-md-3"><div class="card card-body"><div class="text-muted small">Theta ($ / day)</div><div class="fs-5 @Fmt.Sign(Model.Totals.Theta)">@Fmt.Money(Model.Totals.Theta)</div></div></div>
+    <div class="col-md-3">
+        <div class="card card-body">
+            <div class="text-muted small">Theta ($ / day)</div>
+            <div class="fs-5 @Fmt.Sign(Model.Totals.Theta)">@Fmt.Money(Model.Totals.Theta)</div>
+            <div class="text-muted small">Weekend (Fri to Mon): <span class="@Fmt.Sign(Model.WeekendTheta)">@Fmt.Money(Model.WeekendTheta)</span></div>
+        </div>
+    </div>
 </div>
 
 <h2 class="h6">By underlying</h2>
