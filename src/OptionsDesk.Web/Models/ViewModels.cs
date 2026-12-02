@@ -4,7 +4,11 @@ using OptionsDesk.Web.Services;
 
 namespace OptionsDesk.Web.Models;
 
-public sealed record UnderlyingSummary(Underlying Underlying, double AtmVol, DateOnly FrontExpiry);
+/// <param name="Skew">Front-month implied vol at 90% of spot minus at 110% of spot.</param>
+/// <param name="AtmStrike">The listed strike nearest spot.</param>
+/// <param name="StraddlePct">The mid of the front-month call plus put at AtmStrike, as a fraction of spot.</param>
+public sealed record UnderlyingSummary(Underlying Underlying, double AtmVol, DateOnly FrontExpiry, double Skew,
+    decimal AtmStrike, double StraddlePct);
 
 public sealed record DashboardViewModel(DateOnly AsOf, IReadOnlyList<UnderlyingSummary> Underlyings);
 
