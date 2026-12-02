@@ -37,10 +37,12 @@ public class ScenarioWorstCaseTests : IDisposable
         Assert.Equal((0, 1), (worst.VolIndex, worst.SpotIndex));
     }
 
+    // Long calls lose most when spot falls, short calls when it rises. Two days from expiry the vol shock
+    // barely moves those cells, so the line is checked against whichever vol row the grid has as worst.
     [Theory]
-    [InlineData("Buy", "spot -10%,", "vol -5 pts")] // long calls lose most when spot and vol both fall
-    [InlineData("Sell", "spot +10%,", "vol +5 pts")] // short calls lose most when both rise
-    public async Task RiskPageMarksAndNamesTheWorstCase(string side, string spot, string vol)
+    [InlineData("Buy", "spot -10%,")]
+    [InlineData("Sell", "spot +10%,")]
+    public async Task RiskPageMarksAndNamesTheWorstCase(string side, string spot)
     {
         var client = await _factory.TradingClientAsync();
         var call = new OptionContract("AAPL", Front, 230, OptionRight.Call).Symbol;
@@ -55,10 +57,13 @@ public class ScenarioWorstCaseTests : IDisposable
 
         var html = await client.GetStringAsync("/Risk?underlying=AAPL");
         var worst = grid.Pnl.SelectMany(row => row).Min();
+        var cell = ScenarioWorstCase.Of(grid)!;
+        var vol = $"vol {(cell.VolShock > 0 ? "+" : "")}{Fmt.Num(cell.VolShock * 100)} pts";
         Assert.Single(Regex.Matches(html, "class=\"[a-z]* ?worst\""));
         Assert.Contains($"<td class=\"neg worst\">{Fmt.Money(worst)}</td>", html);
-        var caption = Regex.Replace(Regex.Match(html, "<p[^>]*id=\"scenario-worst\">(.*?)</p>", RegexOptions.Singleline)
-            .Groups[1].Value, @"\s+", " ");
+        // Decoded: Razor writes the "+" of a positive shock as &#x2B;
+        var caption = WebUtility.HtmlDecode(Regex.Replace(Regex.Match(html, "<p[^>]*id=\"scenario-worst\">(.*?)</p>",
+            RegexOptions.Singleline).Groups[1].Value, @"\s+", " "));
         Assert.Contains(Fmt.Money(worst), caption);
         Assert.Contains(spot, caption);
         Assert.Contains(vol, caption);
