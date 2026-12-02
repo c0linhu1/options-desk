@@ -18,6 +18,8 @@
         <div class="card card-body">
             <div class="text-muted small">Vega ($ / vol pt) &middot; limit @Fmt.Money(Model.Limits.MaxPortfolioVega)</div>
             <div class="fs-5 @Fmt.Sign(Model.Totals.Vega)">@Fmt.Money(Model.Totals.Vega)</div>
+            @* Pre-trade risk checks the absolute vega, so short vega uses the limit too *@
+            <div class="text-muted small">@Fmt.Pct(Math.Abs(Model.Totals.Vega) / Model.Limits.MaxPortfolioVega) of limit used</div>
         </div>
     </div>
     <div class="col-md-3">
