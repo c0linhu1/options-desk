@@ -56,6 +56,7 @@
 
 @if (Model.Scenarios is { } s)
 {
+    var worst = ScenarioWorstCase.Of(s);
     <h2 class="h6 mt-4">@s.Underlying scenario P&amp;L <small class="text-muted">spot @Fmt.Price(s.Spot)</small></h2>
     <table class="table table-sm table-bordered table-desk scenario w-auto">
         <thead>
@@ -72,14 +73,23 @@
             {
                 <tr>
                     <th>@(s.VolShocks[i] > 0 ? "+" : "")@Fmt.Num(s.VolShocks[i] * 100) pts</th>
-                    @foreach (var pnl in s.Pnl[i])
+                    @for (var j = 0; j < s.SpotShocks.Count; j++)
                     {
-                        <td class="@Fmt.Sign(Math.Round(pnl))">@Fmt.Money(pnl)</td>
+                        var pnl = s.Pnl[i][j];
+                        var isWorst = worst is not null && worst.VolIndex == i && worst.SpotIndex == j;
+                        <td class="@Fmt.Sign(Math.Round(pnl))@(isWorst ? " worst" : "")">@Fmt.Money(pnl)</td>
                     }
                 </tr>
             }
         </tbody>
     </table>
+    @if (worst is not null)
+    {
+        <p class="small text-muted" id="scenario-worst">
+            Worst case <span class="neg">@Fmt.Money(worst.Pnl)</span>: spot @(worst.SpotShock > 0 ? "+" : "")@Fmt.Pct(worst.SpotShock, 0),
+            vol @(worst.VolShock > 0 ? "+" : "")@Fmt.Num(worst.VolShock * 100) pts
+        </p>
+    }
 }
 
 <h2 class="h6 mt-4">Positions</h2>
