@@ -1,4 +1,5 @@
 // Display formatting that matches the server-side Fmt helpers.
+import type { ChainResponse } from "./api.js";
 
 const integer = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
@@ -8,6 +9,10 @@ export function money(x: number): string {
 
 export function pct(x: number, decimals = 1): string {
   return `${(x * 100).toFixed(decimals)}%`;
+}
+
+export function price(x: number): string {
+  return x.toFixed(2);
 }
 
 export function greek(x: number): string {
@@ -56,4 +61,22 @@ export function tickDecimals(step: number): number {
   const pct = step * 100;
   for (let d = 0; d < 4; d++) if (Math.abs(Math.round(pct * 10 ** d) - pct * 10 ** d) < 1e-6) return d;
   return 3;
+}
+
+/** The chain page cells a refresh updates, as [data-live key, text, new data-price for a bid or ask]. The keys
+ * and text match what the chain view renders, so a refresh with unchanged prices changes nothing on screen. */
+export function liveCells(data: ChainResponse): [string, string, string | undefined][] {
+  const cells: [string, string, string | undefined][] = [];
+  for (const row of data.rows) {
+    for (const q of [row.call, row.put]) {
+      cells.push(
+        [`${q.symbol}|delta`, greek(q.delta), undefined],
+        [`${q.symbol}|vega`, greek(q.vega), undefined],
+        [`${q.symbol}|vol`, pct(q.vol), undefined],
+        [`${q.symbol}|bid`, price(q.bid), String(q.bid)],
+        [`${q.symbol}|ask`, price(q.ask), String(q.ask)],
+      );
+    }
+  }
+  return cells;
 }
