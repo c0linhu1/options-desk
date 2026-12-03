@@ -1,6 +1,6 @@
 // Trade ticket on the chain page: clicking a quote fills the ticket, the analytics panel shows
 // implied vol and Greeks at the entered price, and submitting books through the API.
-import { ApiError, bookTrade, impliedVol, type Side } from "./api.js";
+import { ApiError, bookTrade, impliedVol, quote, type Side } from "./api.js";
 import { greek, isOptionSymbol, money, OPTION_MULTIPLIER, pct, quantityForKind, quantityUnit } from "./format.js";
 
 const form = document.querySelector<HTMLFormElement>("#ticket");
@@ -17,6 +17,9 @@ function init(form: HTMLFormElement): void {
   const success = form.querySelector<HTMLElement>("#ticket-success")!;
   const submit = form.querySelector<HTMLButtonElement>("#ticket-submit")!;
   const unitLabel = form.querySelector<HTMLElement>("#ticket-quantity-unit")!;
+  const market = form.querySelector<HTMLElement>("#ticket-market")!;
+  const bidAsk = form.querySelector<HTMLElement>("#ticket-bid-ask")!;
+  const useMid = form.querySelector<HTMLButtonElement>("#ticket-use-mid")!;
 
   // The quantity's unit depends on the instrument: contracts (x100 shares) for options, shares for stock.
   let ticketIsOption = true;
@@ -76,6 +79,39 @@ function init(form: HTMLFormElement): void {
     }
   }
 
+  // The market for the symbol in the ticket, so the trader can see where their price sits.
+  let mid: number | null = null;
+  let quoteTimer: number | undefined;
+
+  async function refreshMarket(): Promise<void> {
+    const sym = symbol.value.trim();
+    if (!sym) {
+      market.hidden = true;
+      return;
+    }
+    try {
+      const q = await quote(sym);
+      mid = q.mid;
+      bidAsk.textContent = `${q.bid.toFixed(2)} / ${q.ask.toFixed(2)}`;
+      useMid.textContent = `Use mid ${q.mid.toFixed(2)}`;
+      market.hidden = false;
+    } catch {
+      mid = null;
+      market.hidden = true;
+    }
+  }
+
+  function scheduleMarket(): void {
+    window.clearTimeout(quoteTimer);
+    quoteTimer = window.setTimeout(refreshMarket, 250);
+  }
+
+  useMid.addEventListener("click", () => {
+    if (mid === null) return;
+    price.value = mid.toFixed(2);
+    void refreshAnalytics();
+  });
+
   function scheduleRefresh(): void {
     window.clearTimeout(timer);
     timer = window.setTimeout(refreshAnalytics, 250);
@@ -89,6 +125,7 @@ function init(form: HTMLFormElement): void {
     show(errors, null);
     show(success, null);
     void refreshAnalytics();
+    void refreshMarket();
   }
 
   document.querySelectorAll<HTMLElement>("[data-quote]").forEach((cell) =>
@@ -98,6 +135,7 @@ function init(form: HTMLFormElement): void {
     button.addEventListener("click", () => fill(button.dataset.stock!, "Buy", button.dataset.price!)),
   );
   for (const input of [symbol, quantity, price]) input.addEventListener("input", scheduleRefresh);
+  symbol.addEventListener("input", scheduleMarket);
   symbol.addEventListener("change", () => setInstrumentKind(isOptionSymbol(symbol.value)));
 
   form.addEventListener("submit", async (event) => {
