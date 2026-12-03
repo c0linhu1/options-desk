@@ -73,6 +73,12 @@ html {
   min-width: 6rem;
 }
 
+.scenario td.worst {
+  outline: 2px solid var(--bs-danger);
+  outline-offset: -2px;
+  font-weight: 600;
+}
+
 /* Vol smile chart on the chain page. */
 .smile-chart {
   width: 100%;

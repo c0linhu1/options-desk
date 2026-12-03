@@ -31,6 +31,22 @@ export interface BookingResult {
   problems: string[];
 }
 
+export interface ChainQuote {
+  symbol: string;
+  bid: number;
+  ask: number;
+  vol: number;
+  delta: number;
+  vega: number;
+}
+
+export interface ChainResponse {
+  symbol: string;
+  spot: number;
+  expiry: string;
+  rows: { strike: number; call: ChainQuote; put: ChainQuote }[];
+}
+
 export interface InstrumentMarket {
   symbol: string;
   bid: number;
@@ -70,6 +86,12 @@ export function impliedVol(symbol: string, price: number, signal?: AbortSignal):
 
 export function bookTrade(ticket: TradeTicket): Promise<BookingResult> {
   return postJson("/api/trades", ticket);
+}
+
+export async function chain(symbol: string, expiry: string, signal?: AbortSignal): Promise<ChainResponse> {
+  const res = await fetch(`/api/chain/${encodeURIComponent(symbol)}?expiry=${encodeURIComponent(expiry)}`, { signal });
+  if (!res.ok) throw new ApiError(res.status, [res.statusText]);
+  return (await res.json()) as ChainResponse;
 }
 
 export async function quote(symbol: string): Promise<InstrumentMarket> {

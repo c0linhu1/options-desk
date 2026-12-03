@@ -52,7 +52,7 @@
                 })</script>
             </div>
         </div>
-        <table class="table table-sm table-desk chain">
+        <table class="table table-sm table-desk chain" data-chain="@u.Symbol" data-expiry="@Model.Expiry.ToString("yyyy-MM-dd")">
             <thead>
                 <tr>
                     <th colspan="5" class="text-center">Calls</th>
@@ -78,18 +78,20 @@
                 {
                     var callItm = row.Strike < u.Spot ? "itm" : "";
                     var putItm = row.Strike > u.Spot ? "itm" : "";
+                    var c = row.Call.Contract.Symbol;
+                    var p = row.Put.Contract.Symbol;
                     <tr class="@(row.Strike == atmStrike ? "atm" : "")">
-                        <td class="num @callItm">@Fmt.Greek(row.Call.Delta)</td>
-                        <td class="num @callItm">@Fmt.Greek(row.Call.Vega)</td>
-                        <td class="num @callItm">@Fmt.Pct(row.Call.Vol)</td>
-                        <td class="num @callItm" data-quote data-symbol="@row.Call.Contract.Symbol" data-side="Sell" data-price="@row.Call.Bid">@Fmt.Price(row.Call.Bid)</td>
-                        <td class="num @callItm" data-quote data-symbol="@row.Call.Contract.Symbol" data-side="Buy" data-price="@row.Call.Ask">@Fmt.Price(row.Call.Ask)</td>
+                        <td class="num @callItm" data-live="@c|delta">@Fmt.Greek(row.Call.Delta)</td>
+                        <td class="num @callItm" data-live="@c|vega">@Fmt.Greek(row.Call.Vega)</td>
+                        <td class="num @callItm" data-live="@c|vol">@Fmt.Pct(row.Call.Vol)</td>
+                        <td class="num @callItm" data-live="@c|bid" data-quote data-symbol="@c" data-side="Sell" data-price="@row.Call.Bid">@Fmt.Price(row.Call.Bid)</td>
+                        <td class="num @callItm" data-live="@c|ask" data-quote data-symbol="@c" data-side="Buy" data-price="@row.Call.Ask">@Fmt.Price(row.Call.Ask)</td>
                         <td class="strike">@row.Strike.ToString("0.##")</td>
-                        <td class="num @putItm" data-quote data-symbol="@row.Put.Contract.Symbol" data-side="Sell" data-price="@row.Put.Bid">@Fmt.Price(row.Put.Bid)</td>
-                        <td class="num @putItm" data-quote data-symbol="@row.Put.Contract.Symbol" data-side="Buy" data-price="@row.Put.Ask">@Fmt.Price(row.Put.Ask)</td>
-                        <td class="num @putItm">@Fmt.Pct(row.Put.Vol)</td>
-                        <td class="num @putItm">@Fmt.Greek(row.Put.Vega)</td>
-                        <td class="num @putItm">@Fmt.Greek(row.Put.Delta)</td>
+                        <td class="num @putItm" data-live="@p|bid" data-quote data-symbol="@p" data-side="Sell" data-price="@row.Put.Bid">@Fmt.Price(row.Put.Bid)</td>
+                        <td class="num @putItm" data-live="@p|ask" data-quote data-symbol="@p" data-side="Buy" data-price="@row.Put.Ask">@Fmt.Price(row.Put.Ask)</td>
+                        <td class="num @putItm" data-live="@p|vol">@Fmt.Pct(row.Put.Vol)</td>
+                        <td class="num @putItm" data-live="@p|vega">@Fmt.Greek(row.Put.Vega)</td>
+                        <td class="num @putItm" data-live="@p|delta">@Fmt.Greek(row.Put.Delta)</td>
                     </tr>
                 }
             </tbody>
@@ -103,4 +105,5 @@
 @section Scripts {
     <script type="module" src="~/js/ticket.js" asp-append-version="true"></script>
     <script type="module" src="~/js/smile.js" asp-append-version="true"></script>
+    <script type="module" src="~/js/chain.js" asp-append-version="true"></script>
 }
