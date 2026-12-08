@@ -12,9 +12,9 @@
 }
 
 <div class="row g-3 mb-3">
-    <div class="col-md-3"><div class="card card-body"><div class="text-muted small">Net delta (shares)</div><div class="fs-5">@Fmt.Num(Model.Totals.Delta)</div></div></div>
-    <div class="col-md-3"><div class="card card-body"><div class="text-muted small">Gamma (shares / $1)</div><div class="fs-5">@Fmt.Num(Model.Totals.Gamma, 1)</div></div></div>
-    <div class="col-md-3">
+    <div class="col-md"><div class="card card-body"><div class="text-muted small">Net delta (shares)</div><div class="fs-5">@Fmt.Num(Model.Totals.Delta)</div></div></div>
+    <div class="col-md"><div class="card card-body"><div class="text-muted small">Gamma (shares / $1)</div><div class="fs-5">@Fmt.Num(Model.Totals.Gamma, 1)</div></div></div>
+    <div class="col-md">
         <div class="card card-body">
             <div class="text-muted small">Vega ($ / vol pt) &middot; limit @Fmt.Money(Model.Limits.MaxPortfolioVega)</div>
             <div class="fs-5 @Fmt.Sign(Model.Totals.Vega)">@Fmt.Money(Model.Totals.Vega)</div>
@@ -22,7 +22,8 @@
             <div class="text-muted small">@Fmt.Pct(Math.Abs(Model.Totals.Vega) / Model.Limits.MaxPortfolioVega) of limit used</div>
         </div>
     </div>
-    <div class="col-md-3"><div class="card card-body"><div class="text-muted small">Theta ($ / day)</div><div class="fs-5 @Fmt.Sign(Model.Totals.Theta)">@Fmt.Money(Model.Totals.Theta)</div></div></div>
+    <div class="col-md"><div class="card card-body"><div class="text-muted small">Theta ($ / day)</div><div class="fs-5 @Fmt.Sign(Model.Totals.Theta)">@Fmt.Money(Model.Totals.Theta)</div></div></div>
+    <div class="col-md"><div class="card card-body"><div class="text-muted small">Rho ($ / 1% rates)</div><div class="fs-5 @Fmt.Sign(Model.Totals.Rho)" id="rho-total">@Fmt.Money(Model.Totals.Rho)</div></div></div>
 </div>
 
 <h2 class="h6">By underlying</h2>
@@ -35,6 +36,7 @@
             <th class="num">Gamma</th>
             <th class="num">Vega</th>
             <th class="num">Theta</th>
+            <th class="num">Rho</th>
             <th></th>
         </tr>
     </thead>
@@ -48,6 +50,7 @@
                 <td class="num">@Fmt.Num(g.Gamma, 1)</td>
                 <td class="num">@Fmt.Money(g.Vega)</td>
                 <td class="num">@Fmt.Money(g.Theta)</td>
+                <td class="num">@Fmt.Money(g.Rho)</td>
                 <td><a asp-action="Index" asp-route-underlying="@underlying">Scenarios</a></td>
             </tr>
         }
@@ -102,6 +105,7 @@
             <th data-sort="num" class="num">Gamma</th>
             <th data-sort="num" class="num">Vega</th>
             <th data-sort="num" class="num">Theta</th>
+            <th data-sort="num" class="num">Rho</th>
         </tr>
     </thead>
     <tbody>
@@ -114,6 +118,7 @@
                 <td class="num" data-value="@e.Gamma">@Fmt.Num(e.Gamma, 1)</td>
                 <td class="num" data-value="@e.Vega">@Fmt.Money(e.Vega)</td>
                 <td class="num" data-value="@e.Theta">@Fmt.Money(e.Theta)</td>
+                <td class="num" data-value="@e.Rho">@Fmt.Money(e.Rho)</td>
             </tr>
         }
     </tbody>
