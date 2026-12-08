@@ -36,4 +36,36 @@ public class RiskPageTests : IDisposable
         var html = await client.GetStringAsync("/Risk");
         Assert.Contains($"{Fmt.Pct(Math.Abs(vega) / limit)} of limit used", html);
     }
+
+    [Theory]
+    [InlineData("Buy")]
+    [InlineData("Sell")]
+    public async Task RhoCardShowsTheBookRho(string side)
+    {
+        var client = await _factory.TradingClientAsync();
+        decimal mid;
+        double perShare;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var market = scope.ServiceProvider.GetRequiredService<MarketDataService>();
+            mid = market.Resolve(Call).Mid;
+            var c = OptionContract.Parse(Call);
+            var u = market.GetUnderlying(c.Underlying);
+            perShare = BlackScholes.Greeks(c.Right, (double)u.Spot, (double)c.Strike, market.TimeToExpiry(c.Expiry),
+                market.SmileVol(u, c.Strike, c.Expiry), market.Rate, u.DividendYield).Rho;
+        }
+        Assert.Equal(HttpStatusCode.Created, (await client.BookAsync(Call, side, 100, mid)).StatusCode);
+
+        // 100 contracts of 100 shares; Black-Scholes already gives rho per 1% move in rates
+        var expected = (side == "Buy" ? 1 : -1) * 100 * 100 * perShare;
+        Assert.Equal(side == "Buy", expected > 0); // a call gains when rates rise
+
+        double rho;
+        using (var scope = _factory.Services.CreateScope())
+            rho = GreekTotals.Sum(scope.ServiceProvider.GetRequiredService<PortfolioService>().Exposures()).Rho;
+        Assert.Equal(expected, rho, 6);
+
+        var html = await client.GetStringAsync("/Risk");
+        Assert.Contains($"id=\"rho-total\">{Fmt.Money(expected)}</div>", html);
+    }
 }
