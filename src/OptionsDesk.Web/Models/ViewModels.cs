@@ -31,7 +31,15 @@ public sealed record RiskViewModel(
     IReadOnlyDictionary<string, GreekTotals> ByUnderlying,
     GreekTotals Totals,
     RiskLimits Limits,
-    ScenarioGrid? Scenarios);
+    ScenarioGrid? Scenarios)
+{
+    /// <summary>Calendar days of decay between Friday's close and Monday's.</summary>
+    public const int WeekendDays = 3;
+
+    /// <summary>The book's theta P&amp;L over a weekend. Black-Scholes theta is annualised, so a weekend is
+    /// WeekendDays / 365 of it.</summary>
+    public double WeekendTheta => Totals.Theta * WeekendDays / 365.0;
+}
 
 public sealed record PricingRequest(string Symbol, double? Vol = null, decimal? Price = null);
 
