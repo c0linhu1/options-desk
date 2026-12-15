@@ -29,7 +29,7 @@ else
             {
                 <tr>
                     <td>@p.Underlying</td>
-                    <td class="font-monospace">@p.Symbol</td>
+                    <td title="@ContractLabel.Tooltip(p.Symbol)" data-value="@p.Symbol">@ContractLabel.For(p.Symbol)</td>
                     <td class="num">@p.Quantity.ToString("N0")</td>
                     <td class="num">@Fmt.Price(p.AveragePrice)</td>
                     <td class="num">@Fmt.Price(p.Mark)</td>
