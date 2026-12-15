@@ -1,4 +1,13 @@
-﻿<!DOCTYPE html>
+﻿@{
+    (string Controller, string Label)[] pages =
+    [
+        ("Home", "Underlyings"), ("Chain", "Chain"), ("Positions", "Positions"), ("Trades", "Trades"), ("Risk", "Risk"),
+    ];
+    // Every page in the navbar is its controller's Index; the error page is a Home action but not Underlyings.
+    var route = ViewContext.RouteData.Values;
+    var currentPage = route["action"] as string == "Index" ? route["controller"] as string : null;
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -18,11 +27,14 @@
                 </button>
                 <div class="navbar-collapse collapse">
                     <ul class="navbar-nav">
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Underlyings</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Chain" asp-action="Index">Chain</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Positions" asp-action="Index">Positions</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Trades" asp-action="Index">Trades</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Risk" asp-action="Index">Risk</a></li>
+                        @foreach (var (controller, label) in pages)
+                        {
+                            var current = controller == currentPage;
+                            <li class="nav-item">
+                                <a class="nav-link @(current ? "active" : null)" aria-current="@(current ? "page" : null)"
+                                   asp-controller="@controller" asp-action="Index">@label</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>
