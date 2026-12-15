@@ -7,10 +7,14 @@ namespace OptionsDesk.Web.Controllers;
 
 public class HomeController(MarketDataService market) : Controller
 {
-    public IActionResult Index()
+    public IActionResult Index(string? sector = null)
     {
         var front = market.ListedExpiries()[0];
-        var rows = market.Underlyings()
+        var underlyings = market.Underlyings();
+        ViewData["Sectors"] = underlyings.Select(u => u.Sector).Distinct().Order().ToList();
+        ViewData["Sector"] = sector;
+        var rows = underlyings
+            .Where(u => string.IsNullOrEmpty(sector) || u.Sector.Equals(sector, StringComparison.OrdinalIgnoreCase))
             .Select(u => new UnderlyingSummary(u, market.SmileVol(u, u.Spot, front), front))
             .ToList();
         return View(new DashboardViewModel(market.Today, rows));

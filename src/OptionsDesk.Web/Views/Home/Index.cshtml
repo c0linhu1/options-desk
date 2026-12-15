@@ -1,12 +1,28 @@
 ﻿@model DashboardViewModel
 @{
     ViewData["Title"] = "Underlyings";
+    var sector = ViewData["Sector"] as string;
 }
 
-<div class="d-flex justify-content-between align-items-baseline">
-    <h1 class="h4">Underlyings</h1>
-    <span class="text-muted">Valued as of @Model.AsOf.ToString("yyyy-MM-dd")</span>
+<div class="d-flex flex-wrap gap-3 align-items-center mb-2">
+    <h1 class="h4 mb-0">Underlyings</h1>
+    <form method="get" class="d-flex gap-2">
+        <select class="form-select form-select-sm" name="sector" aria-label="Sector">
+            <option value="">All sectors</option>
+            @foreach (var s in (IEnumerable<string>)ViewData["Sectors"]!)
+            {
+                <option value="@s" selected="@string.Equals(s, sector, StringComparison.OrdinalIgnoreCase)">@s</option>
+            }
+        </select>
+        <button class="btn btn-sm btn-outline-primary" type="submit">Filter</button>
+    </form>
+    <span class="text-muted ms-auto">Valued as of @Model.AsOf.ToString("yyyy-MM-dd")</span>
 </div>
+
+@if (Model.Underlyings.Count == 0)
+{
+    <p class="text-muted">No underlyings in that sector.</p>
+}
 
 <table class="table table-sm table-hover table-desk">
     <thead>
