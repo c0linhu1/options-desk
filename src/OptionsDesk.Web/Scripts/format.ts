@@ -3,8 +3,10 @@ import type { ChainResponse } from "./api.js";
 
 const integer = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
+/** Whole dollars. An amount that rounds to zero shows as "$0", never "-$0". */
 export function money(x: number): string {
-  return (x < 0 ? "-$" : "$") + integer.format(Math.abs(x));
+  const text = integer.format(Math.abs(x));
+  return (x < 0 && text !== "0" ? "-$" : "$") + text;
 }
 
 export function pct(x: number, decimals = 1): string {
