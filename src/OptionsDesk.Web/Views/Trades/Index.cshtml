@@ -14,6 +14,10 @@
             }
         </select>
         <input class="form-control form-control-sm" name="trader" placeholder="Trader" value="@Model.Trader" />
+        <input class="form-control form-control-sm" type="date" name="from" value="@ViewData["From"]"
+               title="Traded on or after" aria-label="From trade date" />
+        <input class="form-control form-control-sm" type="date" name="to" value="@ViewData["To"]"
+               title="Traded on or before" aria-label="To trade date" />
         <button class="btn btn-sm btn-outline-primary" type="submit">Filter</button>
     </form>
 </div>
