@@ -24,21 +24,31 @@ else
                 <th data-sort="num" class="num">Realized</th>
             </tr>
         </thead>
-        <tbody>
-            @foreach (var p in Model.Positions)
-            {
-                <tr>
-                    <td>@p.Underlying</td>
-                    <td class="font-monospace">@p.Symbol</td>
-                    <td class="num">@p.Quantity.ToString("N0")</td>
-                    <td class="num">@Fmt.Price(p.AveragePrice)</td>
-                    <td class="num">@Fmt.Price(p.Mark)</td>
-                    <td class="num" data-value="@p.MarketValue">@Fmt.Money(p.MarketValue)</td>
-                    <td class="num @Fmt.Sign(p.UnrealizedPnl)" data-value="@p.UnrealizedPnl">@Fmt.Money(p.UnrealizedPnl)</td>
-                    <td class="num @Fmt.Sign(p.RealizedPnl)" data-value="@p.RealizedPnl">@Fmt.Money(p.RealizedPnl)</td>
+        @* One body per underlying: sorting a column reorders rows within each, and the subtotal stays last. *@
+        @foreach (var group in PositionGroup.Of(Model.Positions))
+        {
+            <tbody>
+                @foreach (var p in group.Positions)
+                {
+                    <tr>
+                        <td>@p.Underlying</td>
+                        <td class="font-monospace">@p.Symbol</td>
+                        <td class="num">@p.Quantity.ToString("N0")</td>
+                        <td class="num">@Fmt.Price(p.AveragePrice)</td>
+                        <td class="num">@Fmt.Price(p.Mark)</td>
+                        <td class="num" data-value="@p.MarketValue">@Fmt.Money(p.MarketValue)</td>
+                        <td class="num @Fmt.Sign(p.UnrealizedPnl)" data-value="@p.UnrealizedPnl">@Fmt.Money(p.UnrealizedPnl)</td>
+                        <td class="num @Fmt.Sign(p.RealizedPnl)" data-value="@p.RealizedPnl">@Fmt.Money(p.RealizedPnl)</td>
+                    </tr>
+                }
+                <tr class="subtotal">
+                    <td colspan="5">@group.Underlying subtotal</td>
+                    <td class="num">@Fmt.Money(group.MarketValue)</td>
+                    <td class="num @Fmt.Sign(group.UnrealizedPnl)">@Fmt.Money(group.UnrealizedPnl)</td>
+                    <td class="num @Fmt.Sign(group.RealizedPnl)">@Fmt.Money(group.RealizedPnl)</td>
                 </tr>
-            }
-        </tbody>
+            </tbody>
+        }
         <tfoot>
             <tr class="fw-semibold">
                 <td colspan="5">Total</td>
