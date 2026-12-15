@@ -2,6 +2,17 @@ html {
   font-size: 14px;
 }
 
+/* Gains and buys, losses and sells. The dark theme uses Bootstrap's lighter tints to stay readable. */
+:root {
+  --desk-pos: #198754;
+  --desk-neg: #dc3545;
+}
+
+[data-bs-theme="dark"] {
+  --desk-pos: #75b798;
+  --desk-neg: #ea868f;
+}
+
 .table-desk {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -25,19 +36,19 @@ html {
 }
 
 .pos {
-  color: #198754;
+  color: var(--desk-pos);
 }
 
 .neg {
-  color: #dc3545;
+  color: var(--desk-neg);
 }
 
 .side-Buy {
-  color: #198754;
+  color: var(--desk-pos);
 }
 
 .side-Sell {
-  color: #dc3545;
+  color: var(--desk-neg);
 }
 
 /* Option chain: calls on the left, strike in the middle, puts on the right. */
@@ -53,6 +64,18 @@ html {
 
 .chain td.itm {
   background: #f3f7fb;
+}
+
+[data-bs-theme="dark"] .chain td.strike {
+  background: var(--bs-tertiary-bg);
+}
+
+[data-bs-theme="dark"] .chain tr.atm td.strike {
+  background: var(--bs-warning-bg-subtle);
+}
+
+[data-bs-theme="dark"] .chain td.itm {
+  background: var(--bs-secondary-bg);
 }
 
 .chain td[data-quote] {
