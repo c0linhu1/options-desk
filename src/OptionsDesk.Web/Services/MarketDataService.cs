@@ -7,7 +7,7 @@ namespace OptionsDesk.Web.Services;
 
 public sealed record OptionQuote(
     OptionContract Contract, decimal Bid, decimal Ask, double Theo, double Vol,
-    double Delta, double Gamma, double Vega, double Theta)
+    double Delta, double Gamma, double Vega, double Theta, double Rho)
 {
     public decimal Mid => (Bid + Ask) / 2;
 }
@@ -17,7 +17,7 @@ public sealed record ChainRow(decimal Strike, OptionQuote Call, OptionQuote Put)
 /// <summary>A tradable instrument resolved to its underlying, mid, and per-share Greeks.</summary>
 public sealed record InstrumentQuote(
     Underlying Underlying, OptionContract? Contract, decimal Mid,
-    double Delta, double Gamma, double Vega, double Theta)
+    double Delta, double Gamma, double Vega, double Theta, double Rho)
 {
     public bool IsOption => Contract is not null;
     public int Multiplier => Contract?.Multiplier ?? 1;
@@ -74,7 +74,7 @@ public class MarketDataService(DeskDbContext db, IValuationClock clock, IOptions
         var g = BlackScholes.Greeks(c.Right, (double)u.Spot, (double)c.Strike, TimeToExpiry(c.Expiry), vol, Rate,
             u.DividendYield);
         var (bid, ask) = QuoteBuilder.TwoSided(g.Price);
-        return new OptionQuote(c, bid, ask, g.Price, vol, g.Delta, g.Gamma, g.Vega, g.Theta);
+        return new OptionQuote(c, bid, ask, g.Price, vol, g.Delta, g.Gamma, g.Vega, g.Theta, g.Rho);
     }
 
     public IReadOnlyList<ChainRow> Chain(Underlying u, DateOnly expiry)
@@ -94,7 +94,7 @@ public class MarketDataService(DeskDbContext db, IValuationClock clock, IOptions
         if (!OptionContract.IsOptionSymbol(symbol))
         {
             var stock = GetUnderlying(symbol);
-            return new InstrumentQuote(stock, null, stock.Spot, 1, 0, 0, 0);
+            return new InstrumentQuote(stock, null, stock.Spot, 1, 0, 0, 0, 0);
         }
 
         var contract = OptionContract.Parse(symbol);
@@ -102,6 +102,6 @@ public class MarketDataService(DeskDbContext db, IValuationClock clock, IOptions
         if (!ListedExpiries().Contains(contract.Expiry))
             throw new DeskException(DeskErrorKind.Invalid, $"{contract.Expiry:yyyy-MM-dd} is not a listed expiry");
         var q = Quote(u, contract);
-        return new InstrumentQuote(u, contract, q.Mid, q.Delta, q.Gamma, q.Vega, q.Theta);
+        return new InstrumentQuote(u, contract, q.Mid, q.Delta, q.Gamma, q.Vega, q.Theta, q.Rho);
     }
 }

@@ -8,17 +8,17 @@ public sealed record PositionRow(
     string Symbol, string Underlying, int Quantity, int Multiplier, decimal AveragePrice, decimal Mark,
     decimal MarketValue, decimal RealizedPnl, decimal UnrealizedPnl);
 
-/// <summary>Greeks of one position in book terms: delta in shares, vega and theta in dollars.</summary>
+/// <summary>Greeks of one position in book terms: delta in shares, vega, theta and rho in dollars.</summary>
 public sealed record Exposure(string Symbol, string Underlying, int Quantity, double Delta, double Gamma,
-    double Vega, double Theta);
+    double Vega, double Theta, double Rho);
 
-public sealed record GreekTotals(double Delta, double Gamma, double Vega, double Theta)
+public sealed record GreekTotals(double Delta, double Gamma, double Vega, double Theta, double Rho)
 {
     public static GreekTotals Sum(IEnumerable<Exposure> rows)
     {
         var list = rows.ToList();
         return new GreekTotals(list.Sum(r => r.Delta), list.Sum(r => r.Gamma), list.Sum(r => r.Vega),
-            list.Sum(r => r.Theta));
+            list.Sum(r => r.Theta), list.Sum(r => r.Rho));
     }
 }
 
@@ -60,7 +60,7 @@ public class PortfolioService(DeskDbContext db, MarketDataService market)
             var q = market.Resolve(kv.Key);
             double units = p.Quantity * p.Multiplier;
             return new Exposure(kv.Key, kv.Value.Underlying, p.Quantity, units * q.Delta, units * q.Gamma,
-                units * q.Vega, units * q.Theta);
+                units * q.Vega, units * q.Theta, units * q.Rho);
         }).OrderBy(e => e.Underlying).ThenBy(e => e.Symbol).ToList();
 
     public IReadOnlyDictionary<string, GreekTotals> ByUnderlying(IEnumerable<Exposure> exposures) =>
