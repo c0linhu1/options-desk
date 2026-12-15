@@ -42,7 +42,7 @@ else
         <tbody>
             @foreach (var t in Model.Trades)
             {
-                var notional = t.Quantity * t.Price * t.Multiplier;
+                var notional = BlotterTotals.Notional(t);
                 <tr>
                     <td>@t.Id</td>
                     <td class="font-monospace">@t.Symbol</td>
@@ -58,4 +58,15 @@ else
             }
         </tbody>
     </table>
+    @if (BlotterTotals.Of(Model.Trades) is { } totals)
+    {
+        <dl class="row small text-muted" id="blotter-totals">
+            <dt class="col-sm-2">Trades</dt>
+            <dd class="col-sm-10">@totals.Count.ToString("N0")</dd>
+            <dt class="col-sm-2">Bought</dt>
+            <dd class="col-sm-10">@Fmt.Money(totals.Bought) &middot; average @Fmt.Money(totals.AverageBuy)</dd>
+            <dt class="col-sm-2">Sold</dt>
+            <dd class="col-sm-10">@Fmt.Money(totals.Sold) &middot; average @Fmt.Money(totals.AverageSell)</dd>
+        </dl>
+    }
 }
