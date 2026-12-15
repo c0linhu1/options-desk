@@ -8,7 +8,7 @@
     <span class="text-muted">Valued as of @Model.AsOf.ToString("yyyy-MM-dd")</span>
 </div>
 
-<table class="table table-sm table-hover table-desk">
+<table class="table table-sm table-hover table-desk" data-dashboard>
     <thead>
         <tr>
             <th data-sort="text">Symbol</th>
@@ -28,11 +28,15 @@
                 <td><strong>@u.Symbol</strong></td>
                 <td>@u.Name</td>
                 <td>@u.Sector</td>
-                <td class="num">@Fmt.Price(u.Spot)</td>
-                <td class="num" title="@row.FrontExpiry.ToString("yyyy-MM-dd") expiry">@Fmt.Pct(row.AtmVol)</td>
+                <td class="num" data-live="@u.Symbol|spot">@Fmt.Price(u.Spot)</td>
+                <td class="num" title="@row.FrontExpiry.ToString("yyyy-MM-dd") expiry" data-live="@u.Symbol|vol">@Fmt.Pct(row.AtmVol)</td>
                 <td class="num">@Fmt.Pct(u.DividendYield, 2)</td>
                 <td><a asp-controller="Chain" asp-action="Index" asp-route-symbol="@u.Symbol">Chain</a></td>
             </tr>
         }
     </tbody>
 </table>
+
+@section Scripts {
+    <script type="module" src="~/js/dashboard.js" asp-append-version="true"></script>
+}
