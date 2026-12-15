@@ -1,10 +1,20 @@
 // Trade ticket on the chain page: clicking a quote fills the ticket, the analytics panel shows
 // implied vol and Greeks at the entered price, and submitting books through the API.
+import { rememberAccount, rememberedAccount } from "./account.js";
 import { ApiError, bookTrade, impliedVol, type Side } from "./api.js";
 import { greek, isOptionSymbol, money, OPTION_MULTIPLIER, pct, quantityForKind, quantityUnit } from "./format.js";
 
 const form = document.querySelector<HTMLFormElement>("#ticket");
 if (form) init(form);
+
+// Reading window.localStorage throws where the browser blocks storage.
+function storage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 function init(form: HTMLFormElement): void {
   const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
@@ -17,6 +27,7 @@ function init(form: HTMLFormElement): void {
   const success = form.querySelector<HTMLElement>("#ticket-success")!;
   const submit = form.querySelector<HTMLButtonElement>("#ticket-submit")!;
   const unitLabel = form.querySelector<HTMLElement>("#ticket-quantity-unit")!;
+  account.value = rememberedAccount(storage(), account.value);
 
   // The quantity's unit depends on the instrument: contracts (x100 shares) for options, shares for stock.
   let ticketIsOption = true;
@@ -106,13 +117,15 @@ function init(form: HTMLFormElement): void {
     show(success, null);
     submit.disabled = true;
     try {
+      const booked = account.value.trim();
       const result = await bookTrade({
         symbol: symbol.value.trim(),
         side: side(),
         quantity: Number(quantity.value),
         price: Number(price.value),
-        account: account.value.trim(),
+        account: booked,
       });
+      rememberAccount(storage(), booked);
       const unit = quantityUnit(isOptionSymbol(result.symbol));
       show(success, [
         `Booked #${result.tradeId}: ${side()} ${quantity.value} ${unit} ${result.symbol}, settles ${result.settleDate}`,
