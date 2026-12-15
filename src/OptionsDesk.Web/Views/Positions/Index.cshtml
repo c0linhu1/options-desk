@@ -1,9 +1,22 @@
 @model PositionsViewModel
 @{
     ViewData["Title"] = "Positions";
+    var showClosed = ViewData["ShowClosed"] as bool? ?? false;
+    var rows = ViewData["Rows"] as IReadOnlyList<PositionRow> ?? Model.Positions;
+    var hidden = Model.Positions.Count - rows.Count;
 }
 
-<h1 class="h4">Positions</h1>
+<div class="d-flex flex-wrap gap-3 align-items-baseline">
+    <h1 class="h4">Positions</h1>
+    @if (showClosed)
+    {
+        <a class="small" asp-action="Index" id="closed-toggle">Hide closed</a>
+    }
+    else if (hidden > 0)
+    {
+        <a class="small" asp-action="Index" asp-route-closed="true" id="closed-toggle">Show closed (@hidden)</a>
+    }
+</div>
 
 @if (Model.Positions.Count == 0)
 {
@@ -25,7 +38,7 @@ else
             </tr>
         </thead>
         <tbody>
-            @foreach (var p in Model.Positions)
+            @foreach (var p in rows)
             {
                 <tr>
                     <td>@p.Underlying</td>
