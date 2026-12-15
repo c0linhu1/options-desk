@@ -12,3 +12,6 @@
 - C# `decimal` equality compares values, not scale: `0.010m == 0.01m` is true, `0.010m == 0.0m` is false.
   `decimal.Parse("0.010")` keeps the trailing zero (scale 3).
 - `Enumerable.Sum` over an empty sequence of `decimal` returns 0; it doesn't throw (`Average`, `Min` and `Max` do).
+- xUnit's `Assert.Equal(expected, actual, precision)` for `double` rounds both values to `precision` decimal
+  places before comparing: `Assert.Equal(-30, x, 6)` passes only if `x` is -30 to 6 decimal places. The third
+  argument is a number of decimal places, not a tolerance.
