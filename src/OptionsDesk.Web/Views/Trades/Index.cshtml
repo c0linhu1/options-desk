@@ -20,7 +20,7 @@
 
 @if (Model.Trades.Count == 0)
 {
-    <p class="text-muted">No trades.</p>
+    <p class="text-muted" id="no-trades">@BlotterFilterText.NoTrades(Model.Underlying, Model.Trader)</p>
 }
 else
 {
