@@ -1,0 +1,45 @@
+@model TradersViewModel
+@{
+    ViewData["Title"] = "Traders";
+}
+
+<h1 class="h4">Traders</h1>
+
+@if (Model.Traders.Count == 0)
+{
+    <p class="text-muted">No trades yet.</p>
+}
+else
+{
+    <table class="table table-sm table-hover table-desk w-auto">
+        <thead>
+            <tr>
+                <th data-sort="text">Trader</th>
+                <th data-sort="num" class="num">Trades</th>
+                <th data-sort="num" class="num">Realized</th>
+                <th data-sort="num" class="num">Unrealized</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var t in Model.Traders)
+            {
+                <tr>
+                    <td>@t.Trader</td>
+                    <td class="num">@t.Trades.ToString("N0")</td>
+                    <td class="num @Fmt.Sign(t.RealizedPnl)" data-value="@t.RealizedPnl">@Fmt.Money(t.RealizedPnl)</td>
+                    <td class="num @Fmt.Sign(t.UnrealizedPnl)" data-value="@t.UnrealizedPnl">@Fmt.Money(t.UnrealizedPnl)</td>
+                    <td><a asp-controller="Trades" asp-action="Index" asp-route-trader="@t.Trader">Trades</a></td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="fw-semibold">
+                <td colspan="2">Total</td>
+                <td class="num @Fmt.Sign(Model.TotalRealized)">@Fmt.Money(Model.TotalRealized)</td>
+                <td class="num @Fmt.Sign(Model.TotalUnrealized)">@Fmt.Money(Model.TotalUnrealized)</td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+}
