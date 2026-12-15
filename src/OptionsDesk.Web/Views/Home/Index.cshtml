@@ -16,6 +16,8 @@
             <th data-sort="text">Sector</th>
             <th data-sort="num" class="num">Spot</th>
             <th data-sort="num" class="num">ATM vol</th>
+            <th data-sort="num" class="num" title="Front-month implied vol at 90% of spot minus at 110%">Skew (90/110)</th>
+            <th data-sort="num" class="num" title="Front-month at-the-money call plus put, mid, as a % of spot">ATM straddle</th>
             <th data-sort="num" class="num">Div yield</th>
             <th></th>
         </tr>
@@ -30,6 +32,8 @@
                 <td>@u.Sector</td>
                 <td class="num">@Fmt.Price(u.Spot)</td>
                 <td class="num" title="@row.FrontExpiry.ToString("yyyy-MM-dd") expiry">@Fmt.Pct(row.AtmVol)</td>
+                <td class="num" data-value="@row.Skew">@Fmt.Num(row.Skew * 100, 1) pts</td>
+                <td class="num" data-value="@row.StraddlePct" title="@row.AtmStrike.ToString("0.##") strike, @row.FrontExpiry.ToString("yyyy-MM-dd")">@Fmt.Pct(row.StraddlePct, 2)</td>
                 <td class="num">@Fmt.Pct(u.DividendYield, 2)</td>
                 <td><a asp-controller="Chain" asp-action="Index" asp-route-symbol="@u.Symbol">Chain</a></td>
             </tr>
