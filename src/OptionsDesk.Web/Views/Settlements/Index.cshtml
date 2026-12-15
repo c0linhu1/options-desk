@@ -1,0 +1,78 @@
+@model SettlementsViewModel
+@{
+    ViewData["Title"] = "Settlements";
+}
+
+<div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+    <h1 class="h4 mb-0">Settlements on @Model.Date.ToString("ddd yyyy-MM-dd")</h1>
+    <form method="get" class="d-flex gap-2">
+        <input class="form-control form-control-sm" type="date" name="date" value="@Model.Date.ToString("yyyy-MM-dd")" />
+        <button class="btn btn-sm btn-outline-primary" type="submit">Show</button>
+    </form>
+</div>
+
+@if (Model.Trades.Count == 0)
+{
+    <p class="text-muted">Nothing settles on this day.</p>
+}
+else
+{
+    <h2 class="h6">Cash by account</h2>
+    <table class="table table-sm table-desk w-auto" id="settlement-cash">
+        <thead>
+            <tr>
+                <th>Account</th>
+                <th class="num">Trades</th>
+                <th class="num">Net cash</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model.Accounts)
+            {
+                <tr>
+                    <td>@a.Account</td>
+                    <td class="num">@a.Trades</td>
+                    <td class="num @Fmt.Sign(a.Cash)">@Fmt.Money(a.Cash)</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="fw-semibold">
+                <td colspan="2">Net</td>
+                <td class="num @Fmt.Sign(Model.NetCash)">@Fmt.Money(Model.NetCash)</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <h2 class="h6 mt-4">Trades</h2>
+    <table class="table table-sm table-hover table-desk">
+        <thead>
+            <tr>
+                <th data-sort="num">#</th>
+                <th data-sort="text">Symbol</th>
+                <th data-sort="text">Side</th>
+                <th data-sort="num" class="num">Quantity</th>
+                <th data-sort="num" class="num">Price</th>
+                <th data-sort="num" class="num">Cash</th>
+                <th data-sort="text">Account</th>
+                <th data-sort="text">Trade date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var t in Model.Trades)
+            {
+                var cash = SettlementsViewModel.Cash(t);
+                <tr>
+                    <td>@t.Id</td>
+                    <td class="font-monospace">@t.Symbol</td>
+                    <td class="side-@t.Side">@t.Side</td>
+                    <td class="num">@t.Quantity.ToString("N0")</td>
+                    <td class="num">@Fmt.Price(t.Price)</td>
+                    <td class="num @Fmt.Sign(cash)" data-value="@cash">@Fmt.Money(cash)</td>
+                    <td>@t.Account</td>
+                    <td>@t.TradeDate.ToString("yyyy-MM-dd")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
