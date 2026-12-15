@@ -1,12 +1,10 @@
 // Click-to-sort for any table header marked data-sort="text" or data-sort="num".
 // Numeric cells sort by data-value when present, so formatted money like "-$1,200" sorts correctly.
+import { compareKeys, sortKey } from "./sort.js";
 
-function cellValue(row: HTMLTableRowElement, index: number, numeric: boolean): string | number {
+function cellText(row: HTMLTableRowElement, index: number): string {
   const cell = row.cells[index];
-  const raw = cell?.dataset.value ?? cell?.textContent?.trim() ?? "";
-  if (!numeric) return raw.toLowerCase();
-  const n = Number(raw.replace(/[$,%\s]/g, ""));
-  return Number.isNaN(n) ? Number.NEGATIVE_INFINITY : n;
+  return cell?.dataset.value ?? cell?.textContent?.trim() ?? "";
 }
 
 function sortBy(table: HTMLTableElement, header: HTMLTableCellElement): void {
@@ -19,14 +17,9 @@ function sortBy(table: HTMLTableElement, header: HTMLTableCellElement): void {
   table.querySelectorAll("th[data-sort]").forEach((th) => th.classList.remove("sorted-asc", "sorted-desc"));
   header.classList.add(ascending ? "sorted-asc" : "sorted-desc");
 
-  const rows = Array.from(body.rows);
-  rows.sort((a, b) => {
-    const x = cellValue(a, index, numeric);
-    const y = cellValue(b, index, numeric);
-    const order = x < y ? -1 : x > y ? 1 : 0;
-    return ascending ? order : -order;
-  });
-  body.append(...rows);
+  const keyed = Array.from(body.rows, (row) => ({ row, key: sortKey(cellText(row, index), numeric) }));
+  keyed.sort((a, b) => compareKeys(a.key, b.key, ascending));
+  body.append(...keyed.map((k) => k.row));
 }
 
 document.querySelectorAll<HTMLTableCellElement>("table th[data-sort]").forEach((header) => {
