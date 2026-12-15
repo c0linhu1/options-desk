@@ -1,6 +1,7 @@
 @model PositionsViewModel
 @{
     ViewData["Title"] = "Positions";
+    var dollarDelta = ViewData["DollarDelta"] as IReadOnlyDictionary<string, double> ?? new Dictionary<string, double>();
 }
 
 <h1 class="h4">Positions</h1>
@@ -20,6 +21,7 @@ else
                 <th data-sort="num" class="num">Avg price</th>
                 <th data-sort="num" class="num">Mark</th>
                 <th data-sort="num" class="num">Market value</th>
+                <th data-sort="num" class="num">Delta ($)</th>
                 <th data-sort="num" class="num">Unrealized</th>
                 <th data-sort="num" class="num">Realized</th>
             </tr>
@@ -34,6 +36,14 @@ else
                     <td class="num">@Fmt.Price(p.AveragePrice)</td>
                     <td class="num">@Fmt.Price(p.Mark)</td>
                     <td class="num" data-value="@p.MarketValue">@Fmt.Money(p.MarketValue)</td>
+                    @if (dollarDelta.TryGetValue(p.Symbol, out var dd))
+                    {
+                        <td class="num" data-value="@dd">@Fmt.Money(dd)</td>
+                    }
+                    else
+                    {
+                        <td class="num"></td>
+                    }
                     <td class="num @Fmt.Sign(p.UnrealizedPnl)" data-value="@p.UnrealizedPnl">@Fmt.Money(p.UnrealizedPnl)</td>
                     <td class="num @Fmt.Sign(p.RealizedPnl)" data-value="@p.RealizedPnl">@Fmt.Money(p.RealizedPnl)</td>
                 </tr>
@@ -43,6 +53,7 @@ else
             <tr class="fw-semibold">
                 <td colspan="5">Total</td>
                 <td class="num">@Fmt.Money(Model.TotalMarketValue)</td>
+                <td class="num">@Fmt.Money(dollarDelta.Values.Sum())</td>
                 <td class="num @Fmt.Sign(Model.TotalUnrealized)">@Fmt.Money(Model.TotalUnrealized)</td>
                 <td class="num @Fmt.Sign(Model.TotalRealized)">@Fmt.Money(Model.TotalRealized)</td>
             </tr>
