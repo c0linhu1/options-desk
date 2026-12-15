@@ -154,11 +154,9 @@ public class ApiTests : IDisposable
     }
 
     [Fact]
-    public async Task ScenarioGridIsZeroAtTheOrigin()
+    public void ScenarioGridIsZeroAtTheOrigin()
     {
-        var client = await _factory.TradingClientAsync();
-        var call = Call(230);
-        await client.BookAsync(call, "Buy", 10, Mid(call));
+        _factory.AddTrades((Call(230), Side.Buy, 10, 4.00m));
 
         using var scope = _factory.Services.CreateScope();
         var grid = scope.ServiceProvider.GetRequiredService<PortfolioService>().Scenarios("AAPL");

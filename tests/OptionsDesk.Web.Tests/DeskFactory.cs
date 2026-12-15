@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using OptionsDesk.Data;
+using OptionsDesk.Pricing;
 using OptionsDesk.Web.Services;
 
 namespace OptionsDesk.Web.Tests;
@@ -49,6 +50,35 @@ public sealed partial class DeskFactory : WebApplicationFactory<Program>
         var token = TokenPattern().Match(html).Groups[1].Value;
         client.DefaultRequestHeaders.Add("RequestVerificationToken", token);
         return client;
+    }
+
+    /// <summary>
+    /// Writes trades straight to the database, dated <see cref="AsOf"/>, without antiforgery or pre-trade risk.
+    /// For tests that need a book but aren't testing booking.
+    /// </summary>
+    public void AddTrades(params (string Symbol, Side Side, int Quantity, decimal Price)[] trades)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<DeskDbContext>();
+        foreach (var (symbol, side, quantity, price) in trades)
+        {
+            var option = OptionContract.IsOptionSymbol(symbol) ? OptionContract.Parse(symbol) : null;
+            db.Trades.Add(new Trade
+            {
+                Symbol = option?.Symbol ?? symbol.ToUpperInvariant(),
+                Underlying = option?.Underlying ?? symbol.ToUpperInvariant(),
+                Side = side,
+                Quantity = quantity,
+                Price = price,
+                Multiplier = option?.Multiplier ?? 1,
+                Trader = "trader1",
+                Account = "ACCT1",
+                TradeDate = AsOf,
+                SettleDate = MarketCalendar.SettlementDate(AsOf),
+                BookedAt = new DateTimeOffset(AsOf.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero),
+            });
+        }
+        db.SaveChanges();
     }
 
     [GeneratedRegex("name=\"__RequestVerificationToken\" type=\"hidden\" value=\"([^\"]+)\"")]
