@@ -7,7 +7,12 @@ public static class Fmt
 {
     private static readonly CultureInfo Us = CultureInfo.GetCultureInfo("en-US");
 
-    public static string Money(decimal x) => x < 0 ? $"-${(-x).ToString("N0", Us)}" : $"${x.ToString("N0", Us)}";
+    /// <summary>Whole dollars. An amount that rounds to zero shows as "$0", never "-$0".</summary>
+    public static string Money(decimal x)
+    {
+        var text = Math.Abs(x).ToString("N0", Us);
+        return x < 0 && text != "0" ? $"-${text}" : $"${text}";
+    }
 
     public static string Money(double x) => Money((decimal)x);
 
