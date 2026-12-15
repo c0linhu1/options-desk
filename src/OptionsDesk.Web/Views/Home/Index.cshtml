@@ -8,7 +8,10 @@
     <span class="text-muted">Valued as of @Model.AsOf.ToString("yyyy-MM-dd")</span>
 </div>
 
-<table class="table table-sm table-hover table-desk">
+<input type="search" class="form-control form-control-sm w-auto mb-2" id="underlying-search"
+       placeholder="Search symbol or name" aria-label="Search underlyings by symbol or name" />
+
+<table class="table table-sm table-hover table-desk" data-searchable>
     <thead>
         <tr>
             <th data-sort="text">Symbol</th>
@@ -24,7 +27,7 @@
         @foreach (var row in Model.Underlyings)
         {
             var u = row.Underlying;
-            <tr>
+            <tr data-symbol="@u.Symbol" data-name="@u.Name">
                 <td><strong>@u.Symbol</strong></td>
                 <td>@u.Name</td>
                 <td>@u.Sector</td>
@@ -36,3 +39,8 @@
         }
     </tbody>
 </table>
+<p class="text-muted" id="underlying-search-empty" hidden>No underlyings match.</p>
+
+@section Scripts {
+    <script type="module" src="~/js/dashboard-search.js" asp-append-version="true"></script>
+}
