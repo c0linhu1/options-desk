@@ -40,6 +40,11 @@ html {
   color: #dc3545;
 }
 
+.table-desk tr.subtotal td {
+  font-weight: 600;
+  border-bottom-width: 2px;
+}
+
 /* Option chain: calls on the left, strike in the middle, puts on the right. */
 .chain td.strike {
   font-weight: 600;
