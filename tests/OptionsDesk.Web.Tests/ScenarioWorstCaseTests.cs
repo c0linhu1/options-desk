@@ -44,18 +44,13 @@ public class ScenarioWorstCaseTests : IDisposable
     [InlineData("Sell", "spot +10%,")]
     public async Task RiskPageMarksAndNamesTheWorstCase(string side, string spot)
     {
-        var client = await _factory.TradingClientAsync();
         var call = new OptionContract("AAPL", Front, 230, OptionRight.Call).Symbol;
+        _factory.AddTrades((call, Enum.Parse<Side>(side), 10, 4.00m));
         ScenarioGrid grid;
-        using (var scope = _factory.Services.CreateScope())
-        {
-            var mid = scope.ServiceProvider.GetRequiredService<MarketDataService>().Resolve(call).Mid;
-            Assert.Equal(HttpStatusCode.Created, (await client.BookAsync(call, side, 10, mid)).StatusCode);
-        }
         using (var scope = _factory.Services.CreateScope())
             grid = scope.ServiceProvider.GetRequiredService<PortfolioService>().Scenarios("AAPL");
 
-        var html = await client.GetStringAsync("/Risk?underlying=AAPL");
+        var html = await _factory.CreateClient().GetStringAsync("/Risk?underlying=AAPL");
         var worst = grid.Pnl.SelectMany(row => row).Min();
         var cell = ScenarioWorstCase.Of(grid)!;
         var vol = $"vol {(cell.VolShock > 0 ? "+" : "")}{Fmt.Num(cell.VolShock * 100)} pts";
