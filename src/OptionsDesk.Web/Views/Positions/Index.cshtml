@@ -21,12 +21,15 @@ else
                 <th data-sort="num" class="num">Mark</th>
                 <th data-sort="num" class="num">Market value</th>
                 <th data-sort="num" class="num">Unrealized</th>
+                <th data-sort="num" class="num"
+                    title="Unrealized P&amp;L as a percent of the position's cost">Unrealized %</th>
                 <th data-sort="num" class="num">Realized</th>
             </tr>
         </thead>
         <tbody>
             @foreach (var p in Model.Positions)
             {
+                var unrealizedPct = PositionReturn.UnrealizedOfCost(p);
                 <tr>
                     <td>@p.Underlying</td>
                     <td class="font-monospace">@p.Symbol</td>
@@ -35,6 +38,9 @@ else
                     <td class="num">@Fmt.Price(p.Mark)</td>
                     <td class="num" data-value="@p.MarketValue">@Fmt.Money(p.MarketValue)</td>
                     <td class="num @Fmt.Sign(p.UnrealizedPnl)" data-value="@p.UnrealizedPnl">@Fmt.Money(p.UnrealizedPnl)</td>
+                    <td class="num @(unrealizedPct is { } pct ? Fmt.Sign(pct) : "")" data-value="@unrealizedPct">
+                        @(unrealizedPct is { } x ? Fmt.Pct(x) : "")
+                    </td>
                     <td class="num @Fmt.Sign(p.RealizedPnl)" data-value="@p.RealizedPnl">@Fmt.Money(p.RealizedPnl)</td>
                 </tr>
             }
@@ -44,6 +50,7 @@ else
                 <td colspan="5">Total</td>
                 <td class="num">@Fmt.Money(Model.TotalMarketValue)</td>
                 <td class="num @Fmt.Sign(Model.TotalUnrealized)">@Fmt.Money(Model.TotalUnrealized)</td>
+                <td></td>
                 <td class="num @Fmt.Sign(Model.TotalRealized)">@Fmt.Money(Model.TotalRealized)</td>
             </tr>
         </tfoot>
