@@ -2,6 +2,7 @@
 // implied vol and Greeks at the entered price, and submitting books through the API.
 import { ApiError, bookTrade, impliedVol, type Side } from "./api.js";
 import { greek, isOptionSymbol, money, OPTION_MULTIPLIER, pct, quantityForKind, quantityUnit } from "./format.js";
+import { sideForKey, stepPrice } from "./keys.js";
 
 const form = document.querySelector<HTMLFormElement>("#ticket");
 if (form) init(form);
@@ -98,6 +99,28 @@ function init(form: HTMLFormElement): void {
     button.addEventListener("click", () => fill(button.dataset.stock!, "Buy", button.dataset.price!)),
   );
   for (const input of [symbol, quantity, price]) input.addEventListener("input", scheduleRefresh);
+
+  // B / S anywhere on the page except while typing in a field; the side's own radio buttons don't count as typing.
+  document.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const target = e.target as HTMLElement | null;
+    const typing = target?.matches("input:not([type=radio]), textarea, select") || target?.isContentEditable;
+    const s = typing ? null : sideForKey(e.key);
+    if (!s) return;
+    e.preventDefault();
+    setSide(s);
+  });
+
+  // The number input's own arrow step is a flat 0.01; step by the listed tick instead.
+  price.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    e.preventDefault();
+    const px = Number(price.value);
+    if (!(px > 0)) return;
+    price.value = stepPrice(px, e.key === "ArrowUp" ? 1 : -1).toFixed(2);
+    scheduleRefresh();
+  });
+
   symbol.addEventListener("change", () => setInstrumentKind(isOptionSymbol(symbol.value)));
 
   form.addEventListener("submit", async (event) => {
