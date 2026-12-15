@@ -1,6 +1,8 @@
 @model TradesViewModel
 @{
     ViewData["Title"] = "Trades";
+    var page = ViewData["Page"] as int? ?? 1;
+    var pages = ViewData["Pages"] as int? ?? 1;
 }
 
 <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
@@ -58,4 +60,18 @@ else
             }
         </tbody>
     </table>
+    @if (pages > 1)
+    {
+        <nav aria-label="Blotter pages">
+            <ul class="pagination pagination-sm">
+                @for (var i = 1; i <= pages; i++)
+                {
+                    <li class="page-item @(i == page ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-underlying="@Model.Underlying"
+                           asp-route-trader="@Model.Trader" asp-route-page="@i">@i</a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
 }
