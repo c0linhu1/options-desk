@@ -3,6 +3,7 @@
     ViewData["Title"] = $"{Model.Underlying.Symbol} chain";
     var u = Model.Underlying;
     var atmStrike = Model.Rows.MinBy(r => Math.Abs(r.Strike - u.Spot))?.Strike;
+    var today = DateOnly.FromDateTime(DateTime.Today);
 }
 
 <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
@@ -26,7 +27,7 @@
     {
         <li class="nav-item">
             <a class="nav-link @(e == Model.Expiry ? "active" : "")" href="/Chain/@u.Symbol?expiry=@e.ToString("yyyy-MM-dd")">
-                @e.ToString("MMM dd")
+                @e.ToString("MMM dd") <small class="text-muted">@(e.DayNumber - today.DayNumber)d</small>
             </a>
         </li>
     }
