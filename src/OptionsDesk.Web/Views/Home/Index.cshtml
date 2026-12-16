@@ -25,7 +25,7 @@
         {
             var u = row.Underlying;
             <tr>
-                <td><strong>@u.Symbol</strong></td>
+                <td><strong><a asp-controller="Underlyings" asp-action="Index" asp-route-symbol="@u.Symbol">@u.Symbol</a></strong></td>
                 <td>@u.Name</td>
                 <td>@u.Sector</td>
                 <td class="num">@Fmt.Price(u.Spot)</td>
