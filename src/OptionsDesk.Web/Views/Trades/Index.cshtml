@@ -45,7 +45,7 @@ else
                 var notional = t.Quantity * t.Price * t.Multiplier;
                 <tr>
                     <td>@t.Id</td>
-                    <td class="font-monospace">@t.Symbol</td>
+                    <td title="@ContractLabel.Tooltip(t.Symbol)" data-value="@t.Symbol">@ContractLabel.For(t.Symbol)</td>
                     <td class="side-@t.Side">@t.Side</td>
                     <td class="num">@t.Quantity.ToString("N0")</td>
                     <td class="num">@Fmt.Price(t.Price)</td>
