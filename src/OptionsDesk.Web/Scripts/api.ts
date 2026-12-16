@@ -47,6 +47,12 @@ export interface ChainResponse {
   rows: { strike: number; call: ChainQuote; put: ChainQuote }[];
 }
 
+export interface DashboardRow {
+  symbol: string;
+  spot: number;
+  atmVol: number;
+}
+
 export class ApiError extends Error {
   constructor(public readonly status: number, public readonly problems: string[]) {
     super(problems.join("; "));
@@ -85,4 +91,10 @@ export async function chain(symbol: string, expiry: string, signal?: AbortSignal
   const res = await fetch(`/api/chain/${encodeURIComponent(symbol)}?expiry=${encodeURIComponent(expiry)}`, { signal });
   if (!res.ok) throw new ApiError(res.status, [res.statusText]);
   return (await res.json()) as ChainResponse;
+}
+
+export async function dashboard(signal?: AbortSignal): Promise<DashboardRow[]> {
+  const res = await fetch("/api/dashboard", { signal });
+  if (!res.ok) throw new ApiError(res.status, [res.statusText]);
+  return (await res.json()) as DashboardRow[];
 }

@@ -1,5 +1,5 @@
 // Display formatting that matches the server-side Fmt helpers.
-import type { ChainResponse } from "./api.js";
+import type { ChainResponse, DashboardRow } from "./api.js";
 
 const integer = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 
@@ -79,4 +79,12 @@ export function liveCells(data: ChainResponse): [string, string, string | undefi
     }
   }
   return cells;
+}
+
+/** The dashboard cells a refresh updates, as [data-live key, text], formatted as the dashboard view renders them. */
+export function dashboardCells(rows: DashboardRow[]): [string, string][] {
+  return rows.flatMap((r): [string, string][] => [
+    [`${r.symbol}|spot`, price(r.spot)],
+    [`${r.symbol}|vol`, pct(r.atmVol)],
+  ]);
 }
