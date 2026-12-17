@@ -1,7 +1,7 @@
 // Trade ticket on the chain page: clicking a quote fills the ticket, the analytics panel shows
 // implied vol and Greeks at the entered price, and submitting books through the API.
 import { ApiError, bookTrade, impliedVol, type Side } from "./api.js";
-import { greek, isOptionSymbol, money, OPTION_MULTIPLIER, pct, quantityForKind, quantityUnit } from "./format.js";
+import { greek, isOptionSymbol, money, OPTION_MULTIPLIER, pct, quantityForKind, quantityUnit, stepStrike } from "./format.js";
 
 const form = document.querySelector<HTMLFormElement>("#ticket");
 if (form) init(form);
@@ -97,6 +97,17 @@ function init(form: HTMLFormElement): void {
   document.querySelectorAll<HTMLElement>("[data-stock]").forEach((button) =>
     button.addEventListener("click", () => fill(button.dataset.stock!, "Buy", button.dataset.price!)),
   );
+  // Alt+Up / Alt+Down in the symbol field: the same option one strike up or down, at the price the chain shows for
+  // the ticket's side (the ask to buy, the bid to sell) when that strike is on the page.
+  symbol.addEventListener("keydown", (event) => {
+    if (!event.altKey || (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
+    const next = stepStrike(symbol.value, event.key === "ArrowUp" ? 1 : -1);
+    if (!next) return;
+    event.preventDefault();
+    const quote = document.querySelector<HTMLElement>(`[data-quote][data-symbol="${next}"][data-side="${side()}"]`);
+    fill(next, side(), quote?.dataset.price ?? price.value);
+  });
+
   for (const input of [symbol, quantity, price]) input.addEventListener("input", scheduleRefresh);
   symbol.addEventListener("change", () => setInstrumentKind(isOptionSymbol(symbol.value)));
 

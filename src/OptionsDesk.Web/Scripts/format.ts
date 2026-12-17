@@ -26,6 +26,19 @@ export function isOptionSymbol(symbol: string): boolean {
 
 export const OPTION_MULTIPLIER = 100;
 
+/** Dollars between listed strikes on the chain. */
+export const STRIKE_STEP = 5;
+
+/** The OCC symbol of the same option (underlying, expiry, right) one listed strike up (+1) or down (-1), or null
+ * for a stock ticker or a step that would take the strike to zero. */
+export function stepStrike(symbol: string, direction: 1 | -1): string | null {
+  const m = /^([A-Z0-9.]{1,6})\s*(\d{6})([CP])(\d{8})$/.exec(symbol.trim().toUpperCase());
+  if (!m) return null;
+  const strike = Number(m[4]) / 1000 + direction * STRIKE_STEP;
+  if (strike <= 0) return null;
+  return `${m[1].padEnd(6)}${m[2]}${m[3]}${String(Math.round(strike * 1000)).padStart(8, "0")}`;
+}
+
 /** Ticket default size: 10 contracts for options, 100 shares for stock. */
 export function defaultQuantity(isOption: boolean): number {
   return isOption ? 10 : 100;
