@@ -26,12 +26,30 @@ public sealed record PositionsViewModel(IReadOnlyList<PositionRow> Positions)
 public sealed record TradesViewModel(IReadOnlyList<Trade> Trades, IReadOnlyList<string> Underlyings,
     string? Underlying, string? Trader);
 
+/// <summary>The book's option vega (dollars per vol point) expiring on one date, <see cref="Days"/> calendar days out.</summary>
+public sealed record ExpiryVega(DateOnly Expiry, int Days, double Vega);
+
 public sealed record RiskViewModel(
     IReadOnlyList<Exposure> Exposures,
     IReadOnlyDictionary<string, GreekTotals> ByUnderlying,
     GreekTotals Totals,
     RiskLimits Limits,
-    ScenarioGrid? Scenarios);
+    ScenarioGrid? Scenarios)
+{
+    /// <summary>Option vega summed by expiry, nearest first. Stock has no vega and no expiry, so it isn't included.</summary>
+    public IReadOnlyList<ExpiryVega> VegaByExpiry
+    {
+        get
+        {
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            return Exposures.Where(e => OptionContract.IsOptionSymbol(e.Symbol))
+                .GroupBy(e => OptionContract.Parse(e.Symbol).Expiry)
+                .OrderBy(g => g.Key)
+                .Select(g => new ExpiryVega(g.Key, g.Key.DayNumber - today.DayNumber, g.Sum(e => e.Vega)))
+                .ToList();
+        }
+    }
+}
 
 public sealed record PricingRequest(string Symbol, double? Vol = null, decimal? Price = null);
 
