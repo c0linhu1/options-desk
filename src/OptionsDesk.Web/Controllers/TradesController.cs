@@ -13,7 +13,11 @@ public class TradesController(DeskDbContext db) : Controller
         if (!string.IsNullOrWhiteSpace(underlying))
             query = query.Where(t => t.Underlying == underlying.ToUpper());
         if (!string.IsNullOrWhiteSpace(trader))
-            query = query.Where(t => t.Trader == trader);
+        {
+            // Like the underlying filter, ignore case (and stray spaces); trader names are ASCII ids.
+            var name = trader.Trim().ToLower();
+            query = query.Where(t => t.Trader.ToLower() == name);
+        }
         var trades = query.OrderByDescending(t => t.Id).ToList();
         var underlyings = db.Underlyings.AsNoTracking().OrderBy(u => u.Symbol).Select(u => u.Symbol).ToList();
         return View(new TradesViewModel(trades, underlyings, underlying, trader));
