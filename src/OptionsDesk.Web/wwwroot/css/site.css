@@ -114,6 +114,11 @@ html {
   stroke-dasharray: 4 3;
 }
 
+.smile-chart text.atm {
+  fill: var(--bs-body-color);
+  font-weight: 600;
+}
+
 .smile-chart .line {
   fill: none;
   stroke-width: 2;
