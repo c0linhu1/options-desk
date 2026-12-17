@@ -15,6 +15,10 @@ public class PricingApiController(MarketDataService market) : ControllerBase
     {
         if (req.Vol is not null && req.Price is not null)
             return Problem("give vol or price, not both", statusCode: 422);
+        // Same range the implied vol solver searches; a vol above it is almost always a percent sent as a number.
+        if (req.Vol is { } v && (v < 0 || v > ImpliedVolatility.MaxVol))
+            return Problem($"vol must be between 0 and {ImpliedVolatility.MaxVol} (a fraction: 0.25 is 25%), not {v}",
+                statusCode: 422);
         try
         {
             var inst = market.Resolve(req.Symbol);
