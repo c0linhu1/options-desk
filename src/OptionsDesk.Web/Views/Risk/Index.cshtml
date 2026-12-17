@@ -54,6 +54,30 @@
     </tbody>
 </table>
 
+@if (Model.VegaByExpiry.Count > 0)
+{
+    <h2 class="h6 mt-4">Vega by expiry</h2>
+    <table class="table table-sm table-desk w-auto" id="vega-by-expiry">
+        <thead>
+            <tr>
+                <th>Expiry</th>
+                <th class="num">Days</th>
+                <th class="num">Vega</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var b in Model.VegaByExpiry)
+            {
+                <tr>
+                    <td>@b.Expiry.ToString("yyyy-MM-dd")</td>
+                    <td class="num">@b.Days</td>
+                    <td class="num @Fmt.Sign(b.Vega)">@Fmt.Money(b.Vega)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
 @if (Model.Scenarios is { } s)
 {
     var worst = ScenarioWorstCase.Of(s);
