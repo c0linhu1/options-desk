@@ -1,9 +1,9 @@
 // Live chain: refreshes the chain table's quotes and Greeks in place every few seconds. Quote cells keep
-// their data-price current, so clicking one fills the ticket with the price on screen.
+// their data-price current, so clicking one fills the ticket with the price on screen. After failed refreshes
+// it waits longer between attempts, and goes back to the normal pace once one succeeds.
 import { chain } from "./api.js";
 import { liveCells } from "./format.js";
-
-const REFRESH_MS = 5000;
+import { refreshDelay } from "./refresh.js";
 
 const table = document.querySelector<HTMLTableElement>("table[data-chain]");
 if (table) start(table);
@@ -16,10 +16,11 @@ function start(table: HTMLTableElement): void {
 
   let timer: number | undefined;
   let pending: AbortController | null = null;
+  let failures = 0;
 
   function schedule(): void {
     window.clearTimeout(timer);
-    if (!document.hidden) timer = window.setTimeout(refresh, REFRESH_MS);
+    if (!document.hidden) timer = window.setTimeout(refresh, refreshDelay(failures));
   }
 
   // One request at a time: the next is scheduled only once this one has finished.
@@ -34,9 +35,11 @@ function start(table: HTMLTableElement): void {
         cell.textContent = text;
         if (price !== undefined) cell.dataset.price = price;
       }
+      failures = 0;
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return; // leaving the page
-      // Otherwise keep the last prices on screen; the next refresh tries again.
+      // Otherwise keep the last prices on screen; the next refresh tries again, a little later each time.
+      failures++;
     } finally {
       pending = null;
     }
