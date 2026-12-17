@@ -12,6 +12,10 @@ public class ChainController(MarketDataService market) : Controller
         try
         {
             var u = market.GetUnderlying(symbol);
+            // GetUnderlying matches any case; send other spellings to the one URL per chain.
+            if (symbol != u.Symbol)
+                return RedirectPermanent($"/Chain/{Uri.EscapeDataString(u.Symbol)}{Request.QueryString}");
+
             var expiries = market.ListedExpiries();
             var selected = expiry ?? expiries[0];
             var rows = market.Chain(u, selected);
