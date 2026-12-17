@@ -12,6 +12,11 @@ html {
   user-select: none;
 }
 
+.table-desk th[data-sort]:focus-visible {
+  outline: 2px solid var(--bs-primary);
+  outline-offset: -2px;
+}
+
 .table-desk th[data-sort].sorted-asc::after {
   content: " \25B2";
 }
