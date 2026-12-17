@@ -11,8 +11,17 @@ public class RiskController(PortfolioService portfolio, RiskLimits limits) : Con
     {
         var exposures = portfolio.Exposures();
         var byUnderlying = portfolio.ByUnderlying(exposures);
-        var selected = underlying ?? byUnderlying.Keys.FirstOrDefault();
-        var scenarios = selected is null ? null : portfolio.Scenarios(selected);
+        var selected = string.IsNullOrWhiteSpace(underlying) ? byUnderlying.Keys.FirstOrDefault() : underlying.Trim();
+
+        ScenarioGrid? scenarios;
+        try
+        {
+            scenarios = selected is null ? null : portfolio.Scenarios(selected);
+        }
+        catch (DeskException e) when (e.Kind == DeskErrorKind.NotFound)
+        {
+            return NotFound(e.Message);
+        }
         return View(new RiskViewModel(exposures, byUnderlying, GreekTotals.Sum(exposures), limits, scenarios));
     }
 }
