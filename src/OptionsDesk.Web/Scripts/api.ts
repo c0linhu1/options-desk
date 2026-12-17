@@ -44,6 +44,10 @@ export interface ChainResponse {
   symbol: string;
   spot: number;
   expiry: string;
+  /** Calendar days from the valuation date to `expiry`. */
+  daysToExpiry: number;
+  /** Every listed expiry (yyyy-MM-dd), nearest first. */
+  expiries: string[];
   rows: { strike: number; call: ChainQuote; put: ChainQuote }[];
 }
 
