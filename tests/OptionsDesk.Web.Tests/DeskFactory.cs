@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -43,14 +44,28 @@ public sealed partial class DeskFactory : WebApplicationFactory<Program>
     }
 
     /// <summary>A client that has loaded the chain page, so it holds the antiforgery cookie and token.</summary>
-    public async Task<HttpClient> TradingClientAsync()
+    public Task<HttpClient> TradingClientAsync() => TradingClientAsync(this);
+
+    /// <summary>A trading client for <paramref name="factory"/>, e.g. one made by <see cref="WithLimits"/>.</summary>
+    public static async Task<HttpClient> TradingClientAsync(WebApplicationFactory<Program> factory)
     {
-        var client = CreateClient();
+        var client = factory.CreateClient();
         var html = await client.GetStringAsync("/Chain/AAPL");
         var token = TokenPattern().Match(html).Groups[1].Value;
         client.DefaultRequestHeaders.Add("RequestVerificationToken", token);
         return client;
     }
+
+    /// <summary>
+    /// The same app and database with different pre-trade limits. Program.cs binds <c>RiskLimits</c> from configuration
+    /// while building the host, so tests replace the registered instance rather than the configuration.
+    /// </summary>
+    public WebApplicationFactory<Program> WithLimits(RiskLimits limits) =>
+        WithWebHostBuilder(b => b.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<RiskLimits>();
+            services.AddSingleton(limits);
+        }));
 
     /// <summary>
     /// Writes trades straight to the database, dated <see cref="AsOf"/>, without antiforgery or pre-trade risk.
