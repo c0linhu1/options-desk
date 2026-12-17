@@ -17,6 +17,7 @@
             <th data-sort="num" class="num">Spot</th>
             <th data-sort="num" class="num">ATM vol</th>
             <th data-sort="num" class="num">Div yield</th>
+            <th data-sort="num" class="num" title="Annual dividend per share implied by the yield">Div / share</th>
             <th></th>
         </tr>
     </thead>
@@ -31,6 +32,7 @@
                 <td class="num">@Fmt.Price(u.Spot)</td>
                 <td class="num" title="@row.FrontExpiry.ToString("yyyy-MM-dd") expiry">@Fmt.Pct(row.AtmVol)</td>
                 <td class="num">@Fmt.Pct(u.DividendYield, 2)</td>
+                <td class="num">@Fmt.Price(Dividends.AnnualPerShare(u))</td>
                 <td><a asp-controller="Chain" asp-action="Index" asp-route-symbol="@u.Symbol">Chain</a></td>
             </tr>
         }
