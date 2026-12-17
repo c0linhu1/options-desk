@@ -1,6 +1,7 @@
 @model PositionsViewModel
 @{
     ViewData["Title"] = "Positions";
+    var listed = ViewData["ListedExpiries"] as IReadOnlyList<DateOnly> ?? [];
 }
 
 <h1 class="h4">Positions</h1>
@@ -29,7 +30,16 @@ else
             {
                 <tr>
                     <td>@p.Underlying</td>
-                    <td class="font-monospace">@p.Symbol</td>
+                    <td class="font-monospace">
+                        @if (ChainLink.For(p.Symbol, listed) is { } chain)
+                        {
+                            <a href="@chain">@p.Symbol</a>
+                        }
+                        else
+                        {
+                            @p.Symbol
+                        }
+                    </td>
                     <td class="num">@p.Quantity.ToString("N0")</td>
                     <td class="num">@Fmt.Price(p.AveragePrice)</td>
                     <td class="num">@Fmt.Price(p.Mark)</td>
