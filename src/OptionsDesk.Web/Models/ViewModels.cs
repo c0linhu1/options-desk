@@ -21,6 +21,12 @@ public sealed record PositionsViewModel(IReadOnlyList<PositionRow> Positions)
     public decimal TotalMarketValue => Positions.Sum(p => p.MarketValue);
     public decimal TotalRealized => Positions.Sum(p => p.RealizedPnl);
     public decimal TotalUnrealized => Positions.Sum(p => p.UnrealizedPnl);
+
+    /// <summary>Positions with a quantity on; closed ones (traded back to flat) stay in the table for their realized P&amp;L.</summary>
+    public int OpenCount => Positions.Count(p => p.Quantity > 0);
+
+    /// <summary>Longs plus the absolute value of shorts.</summary>
+    public decimal GrossMarketValue => Positions.Sum(p => Math.Abs(p.MarketValue));
 }
 
 public sealed record TradesViewModel(IReadOnlyList<Trade> Trades, IReadOnlyList<string> Underlyings,
