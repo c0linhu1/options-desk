@@ -31,7 +31,16 @@ public sealed record RiskViewModel(
     IReadOnlyDictionary<string, GreekTotals> ByUnderlying,
     GreekTotals Totals,
     RiskLimits Limits,
-    ScenarioGrid? Scenarios);
+    ScenarioGrid? Scenarios)
+{
+    /// <summary>Share of the per-underlying delta limit at which the Risk page starts warning.</summary>
+    public const double DeltaWarningShare = 0.8;
+
+    /// <summary>Underlyings using at least <see cref="DeltaWarningShare"/> of the delta limit, in symbol order.</summary>
+    public IReadOnlyList<string> NearDeltaLimit =>
+        ByUnderlying.Where(kv => kv.Value.Delta >= DeltaWarningShare * Limits.MaxUnderlyingDelta)
+            .Select(kv => kv.Key).Order().ToList();
+}
 
 public sealed record PricingRequest(string Symbol, double? Vol = null, decimal? Price = null);
 
