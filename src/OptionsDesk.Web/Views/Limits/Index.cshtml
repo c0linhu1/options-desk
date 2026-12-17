@@ -1,0 +1,40 @@
+@model RiskLimits
+@{
+    ViewData["Title"] = "Limits";
+}
+
+<h1 class="h4">Pre-trade limits</h1>
+<p class="text-muted">Every order is checked against these before it is booked. An order that breaks any of them is rejected.</p>
+
+<table class="table table-sm table-desk w-auto" id="limits">
+    <tbody>
+        <tr>
+            <th>Order size, options</th>
+            <td class="num">@Model.MaxOrderContracts.ToString("N0") contracts</td>
+        </tr>
+        <tr>
+            <th>Order size, stock</th>
+            <td class="num">@Model.MaxOrderShares.ToString("N0") shares</td>
+        </tr>
+        <tr>
+            <th>Order notional</th>
+            <td class="num">@Fmt.Money(Model.MaxOrderNotional)</td>
+        </tr>
+        <tr>
+            <th>Price collar</th>
+            <td class="num">@Fmt.Pct((double)Model.PriceCollarPercent, 0) of the mid, at least $@Fmt.Price(Model.MinCollar)</td>
+        </tr>
+        <tr>
+            <th>Delta per underlying</th>
+            <td class="num">@Fmt.Num(Model.MaxUnderlyingDelta) shares</td>
+        </tr>
+        <tr>
+            <th>Portfolio vega</th>
+            <td class="num">@Fmt.Money(Model.MaxPortfolioVega) per vol point</td>
+        </tr>
+    </tbody>
+</table>
+<p class="small text-muted">
+    Delta and vega are checked on the position after the order, long or short. See <a asp-controller="Risk" asp-action="Index">Risk</a>
+    for how much of them the book uses now.
+</p>
