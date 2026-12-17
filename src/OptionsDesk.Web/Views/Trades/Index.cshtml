@@ -24,6 +24,7 @@
 }
 else
 {
+    var positionAfter = RunningPosition.After(Model.Trades);
     <table class="table table-sm table-hover table-desk">
         <thead>
             <tr>
@@ -33,6 +34,7 @@ else
                 <th data-sort="num" class="num">Quantity</th>
                 <th data-sort="num" class="num">Price</th>
                 <th data-sort="num" class="num">Notional</th>
+                <th data-sort="num" class="num" title="Net position in the symbol after this trade">Position after</th>
                 <th data-sort="text">Trader</th>
                 <th data-sort="text">Account</th>
                 <th data-sort="text">Trade date</th>
@@ -50,6 +52,7 @@ else
                     <td class="num">@t.Quantity.ToString("N0")</td>
                     <td class="num">@Fmt.Price(t.Price)</td>
                     <td class="num" data-value="@notional">@Fmt.Money(notional)</td>
+                    <td class="num">@positionAfter[t.Id].ToString("N0")</td>
                     <td>@t.Trader</td>
                     <td>@t.Account</td>
                     <td>@t.TradeDate.ToString("yyyy-MM-dd")</td>
