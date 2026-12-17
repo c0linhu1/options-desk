@@ -14,7 +14,14 @@ public sealed record ChainViewModel(
     IReadOnlyList<DateOnly> Expiries,
     DateOnly Expiry,
     double TimeToExpiry,
-    IReadOnlyList<ChainRow> Rows);
+    IReadOnlyList<ChainRow> Rows)
+{
+    /// <summary>Whole calendar days to expiry. <see cref="TimeToExpiry"/> is ACT/365, so this is the year fraction in days.</summary>
+    public int DaysToExpiry => (int)(TimeToExpiry * 365);
+
+    /// <summary>"1 day", "2 days".</summary>
+    public string DaysToExpiryText => DaysToExpiry == 1 ? "1 day" : $"{DaysToExpiry} days";
+}
 
 public sealed record PositionsViewModel(IReadOnlyList<PositionRow> Positions)
 {
