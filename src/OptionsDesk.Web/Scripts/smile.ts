@@ -3,6 +3,7 @@
 // Data comes from the JSON block the view renders next to the chart.
 
 import { niceStep, niceTicks, pct, tickDecimals } from "./format.js";
+import { interpolate } from "./interpolate.js";
 
 interface SmilePoint {
   strike: number;
@@ -64,6 +65,13 @@ function render(svg: SVGSVGElement, data: SmileData): void {
 
   if (data.spot >= kMin && data.spot <= kMax) {
     el("line", { class: "spot", x1: x(data.spot), x2: x(data.spot), y1: MARGIN.top, y2: bottom }, svg);
+    // Calls and puts share a vol at each strike, so the OTM curve is continuous through spot.
+    const atm = interpolate(otm.map((p) => ({ x: p.strike, y: p.vol })), data.spot);
+    if (atm !== null) {
+      const right = x(data.spot) < width / 2; // keep the label inside the chart
+      el("text", { class: "atm", x: x(data.spot) + (right ? 4 : -4), y: MARGIN.top + 10, "text-anchor": right ? "start" : "end" },
+        svg).textContent = `ATM ${pct(atm)}`;
+    }
   }
 
   const pts = otm.map((p) => `${x(p.strike).toFixed(1)},${y(p.vol).toFixed(1)}`).join(" ");
