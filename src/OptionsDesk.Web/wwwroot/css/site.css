@@ -55,6 +55,10 @@ html {
   background: #f3f7fb;
 }
 
+.chain td.mid {
+  color: var(--bs-secondary-color);
+}
+
 .chain td[data-quote] {
   cursor: pointer;
 }
