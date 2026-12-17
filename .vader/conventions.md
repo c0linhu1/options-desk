@@ -19,3 +19,6 @@
 - `DateOnly.DayNumber` is the number of days since January 1, 0001, with no break at a year end: Dec 31 2026 is
   739980 and Jan 1 2027 is 739981, so `b.DayNumber - a.DayNumber` is the days between two dates across a year end
   too. `DateOnly` has no `-` operator.
+- In C#, for nullable value types (`int?`, `decimal?`, `DateOnly?`, ...), `<`, `>`, `<=`, `>=` return false when
+  either side is null, and never throw (lifted comparison). So `from > to` is false if either is null. `==` and
+  `!=` differ: `null == null` is true.
