@@ -11,6 +11,14 @@
     return;
 }
 
+@if (Model.NearDeltaLimit.Count > 0)
+{
+    <div class="alert alert-warning py-2" id="delta-limit-warning">
+        Near the delta limit (@Fmt.Pct(RiskViewModel.DeltaWarningShare, 0) or more of @Fmt.Num(Model.Limits.MaxUnderlyingDelta) shares):
+        <strong>@string.Join(", ", Model.NearDeltaLimit)</strong>
+    </div>
+}
+
 <div class="row g-3 mb-3">
     <div class="col-md-3"><div class="card card-body"><div class="text-muted small">Net delta (shares)</div><div class="fs-5">@Fmt.Num(Model.Totals.Delta)</div></div></div>
     <div class="col-md-3"><div class="card card-body"><div class="text-muted small">Gamma (shares / $1)</div><div class="fs-5">@Fmt.Num(Model.Totals.Gamma, 1)</div></div></div>
@@ -41,7 +49,7 @@
     <tbody>
         @foreach (var (underlying, g) in Model.ByUnderlying.OrderBy(kv => kv.Key))
         {
-            <tr>
+            <tr class="@(Model.NearDeltaLimit.Contains(underlying) ? "table-warning" : "")">
                 <td>@underlying</td>
                 <td class="num">@Fmt.Num(g.Delta)</td>
                 <td class="num">@Fmt.Pct(Math.Abs(g.Delta) / Model.Limits.MaxUnderlyingDelta, 0)</td>
