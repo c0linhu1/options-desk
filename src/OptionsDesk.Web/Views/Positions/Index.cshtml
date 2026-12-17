@@ -11,6 +11,10 @@
 }
 else
 {
+    <p class="text-muted" id="positions-summary">
+        @(Model.OpenCount == 1 ? "1 open position" : $"{Model.OpenCount} open positions") &middot;
+        gross market value @Fmt.Money(Model.GrossMarketValue)
+    </p>
     <table class="table table-sm table-hover table-desk">
         <thead>
             <tr>
