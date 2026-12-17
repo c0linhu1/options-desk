@@ -55,18 +55,20 @@
         <table class="table table-sm table-desk chain" data-chain="@u.Symbol" data-expiry="@Model.Expiry.ToString("yyyy-MM-dd")">
             <thead>
                 <tr>
-                    <th colspan="5" class="text-center">Calls</th>
+                    <th colspan="6" class="text-center">Calls</th>
                     <th></th>
-                    <th colspan="5" class="text-center">Puts</th>
+                    <th colspan="6" class="text-center">Puts</th>
                 </tr>
                 <tr>
                     <th class="num">Delta</th>
                     <th class="num">Vega</th>
                     <th class="num">IV</th>
                     <th class="num">Bid</th>
+                    <th class="num">Mid</th>
                     <th class="num">Ask</th>
                     <th class="text-center">Strike</th>
                     <th class="num">Bid</th>
+                    <th class="num">Mid</th>
                     <th class="num">Ask</th>
                     <th class="num">IV</th>
                     <th class="num">Vega</th>
@@ -85,9 +87,11 @@
                         <td class="num @callItm" data-live="@c|vega">@Fmt.Greek(row.Call.Vega)</td>
                         <td class="num @callItm" data-live="@c|vol">@Fmt.Pct(row.Call.Vol)</td>
                         <td class="num @callItm" data-live="@c|bid" data-quote data-symbol="@c" data-side="Sell" data-price="@row.Call.Bid">@Fmt.Price(row.Call.Bid)</td>
+                        <td class="num mid @callItm">@Fmt.Mid(row.Call.Mid)</td>
                         <td class="num @callItm" data-live="@c|ask" data-quote data-symbol="@c" data-side="Buy" data-price="@row.Call.Ask">@Fmt.Price(row.Call.Ask)</td>
                         <td class="strike">@row.Strike.ToString("0.##")</td>
                         <td class="num @putItm" data-live="@p|bid" data-quote data-symbol="@p" data-side="Sell" data-price="@row.Put.Bid">@Fmt.Price(row.Put.Bid)</td>
+                        <td class="num mid @putItm">@Fmt.Mid(row.Put.Mid)</td>
                         <td class="num @putItm" data-live="@p|ask" data-quote data-symbol="@p" data-side="Buy" data-price="@row.Put.Ask">@Fmt.Price(row.Put.Ask)</td>
                         <td class="num @putItm" data-live="@p|vol">@Fmt.Pct(row.Put.Vol)</td>
                         <td class="num @putItm" data-live="@p|vega">@Fmt.Greek(row.Put.Vega)</td>

@@ -13,6 +13,9 @@ public static class Fmt
 
     public static string Price(decimal x) => x.ToString("F2", Us);
 
+    /// <summary>A mid between two quotes: cents, with a third decimal when it falls on a half cent.</summary>
+    public static string Mid(decimal x) => x.ToString("0.00#", Us);
+
     public static string Pct(double x, int decimals = 1) => (x * 100).ToString($"F{decimals}", Us) + "%";
 
     public static string Num(double x, int decimals = 0) => x.ToString($"N{decimals}", Us);
