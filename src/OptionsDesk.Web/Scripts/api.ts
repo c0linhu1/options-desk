@@ -47,9 +47,26 @@ export interface ChainResponse {
   rows: { strike: number; call: ChainQuote; put: ChainQuote }[];
 }
 
+/** A failed call: the HTTP status (0 when the server couldn't be reached) and the problems to show the trader. */
 export class ApiError extends Error {
-  constructor(public readonly status: number, public readonly problems: string[]) {
+  readonly status: number;
+  readonly problems: string[];
+
+  constructor(status: number, problems: string[]) {
     super(problems.join("; "));
+    this.status = status;
+    this.problems = problems;
+  }
+}
+
+/** `fetch`, with a failure to reach the server (offline, VPN down, connection reset) reported as an ApiError with
+ * status 0 and a message a trader can act on, instead of the browser's bare "Failed to fetch" TypeError. */
+async function send(url: string, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (e) {
+    const reason = e instanceof Error ? e.message : String(e);
+    throw new ApiError(0, [`Can't reach the desk server (${reason}). Check the connection and try again.`]);
   }
 }
 
@@ -59,7 +76,7 @@ function antiforgeryToken(): string {
 }
 
 async function postJson<T>(url: string, body: unknown, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(url, {
+  const res = await send(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", RequestVerificationToken: antiforgeryToken() },
     body: JSON.stringify(body),
@@ -82,7 +99,7 @@ export function bookTrade(ticket: TradeTicket): Promise<BookingResult> {
 }
 
 export async function chain(symbol: string, expiry: string, signal?: AbortSignal): Promise<ChainResponse> {
-  const res = await fetch(`/api/chain/${encodeURIComponent(symbol)}?expiry=${encodeURIComponent(expiry)}`, { signal });
+  const res = await send(`/api/chain/${encodeURIComponent(symbol)}?expiry=${encodeURIComponent(expiry)}`, { signal });
   if (!res.ok) throw new ApiError(res.status, [res.statusText]);
   return (await res.json()) as ChainResponse;
 }
