@@ -37,6 +37,7 @@ else
                 <th data-sort="text">Account</th>
                 <th data-sort="text">Trade date</th>
                 <th data-sort="text">Settles</th>
+                <th data-sort="text">Booked (UTC)</th>
             </tr>
         </thead>
         <tbody>
@@ -54,6 +55,7 @@ else
                     <td>@t.Account</td>
                     <td>@t.TradeDate.ToString("yyyy-MM-dd")</td>
                     <td>@t.SettleDate.ToString("yyyy-MM-dd")</td>
+                    <td title="@t.BookedAt.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss 'UTC'")" data-value="@t.BookedAt.ToUniversalTime().ToString("o")">@t.BookedAt.ToUniversalTime().ToString("HH:mm:ss")</td>
                 </tr>
             }
         </tbody>
