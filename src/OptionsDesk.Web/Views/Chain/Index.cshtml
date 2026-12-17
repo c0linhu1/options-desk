@@ -32,7 +32,7 @@
     }
 </ul>
 <p class="text-muted small">
-    @Model.Expiry.ToString("yyyy-MM-dd") &middot; @Fmt.Num(Model.TimeToExpiry * 365) days &middot;
+    @Model.Expiry.ToString("yyyy-MM-dd") &middot; <span id="days-to-expiry">@Model.DaysToExpiryText</span> &middot;
     click a bid to sell or an ask to buy
 </p>
 
