@@ -8,6 +8,14 @@
     <span class="text-muted">Valued as of @Model.AsOf.ToString("yyyy-MM-dd")</span>
 </div>
 
+@if (ViewData["ExpiringToday"] is DateOnly expiring)
+{
+    <div class="alert alert-warning py-2" id="expiration-day">
+        <strong>Expiration day.</strong> The @expiring.ToString("MMMM") options expire today and stop trading at the close.
+        <a href="/Chain/SPY?expiry=@expiring.ToString("yyyy-MM-dd")">Today's chain</a>
+    </div>
+}
+
 <table class="table table-sm table-hover table-desk">
     <thead>
         <tr>
