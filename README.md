@@ -29,7 +29,7 @@ src/
 tests/
   OptionsDesk.Pricing.Tests/   xUnit: pricing, calendar, symbology, positions, risk
   OptionsDesk.Web.Tests/       xUnit + WebApplicationFactory: pages, API, booking, antiforgery
-  Scripts/                     node:test: the TypeScript's logic (trade ticket)
+  Scripts/                     node:test: the TypeScript's logic (trade ticket, chain refresh, smile axis ticks)
 ```
 
 ## Running
@@ -58,6 +58,7 @@ docker build -t options-desk . && docker run -p 8080:8080 options-desk
 | `/Positions` | Positions with mark, market value, realized and unrealized P&L |
 | `/Trades?underlying=&trader=` | Trade blotter |
 | `/Risk?underlying=` | Greeks by underlying, limit usage, spot x vol scenario grid |
+| `GET /api/chain/{symbol}?expiry=yyyy-MM-dd` | One expiry of the chain as JSON (default: the front month); the chain page refreshes from it |
 | `POST /api/pricing` | `{symbol, vol?}` prices an option; `{symbol, price}` solves implied vol |
 | `POST /api/trades` | Books a trade after pre-trade risk. Requires the antiforgery token header |
 
