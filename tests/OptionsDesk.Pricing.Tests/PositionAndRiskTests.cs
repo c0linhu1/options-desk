@@ -39,6 +39,27 @@ public class PositionTests
         Assert.Equal(0m, p.AveragePrice);
         Assert.Equal(100m, p.RealizedPnl);
     }
+
+    [Fact]
+    public void AddingToAShortAveragesTheEntry()
+    {
+        var p = new Position("XOM");
+        p.Apply(Side.Sell, 100, 50m);
+        p.Apply(Side.Sell, 100, 52m);
+        Assert.Equal(-200, p.Quantity);
+        Assert.Equal(51m, p.AveragePrice);
+        Assert.Equal(0m, p.RealizedPnl);
+    }
+
+    [Fact]
+    public void ShortOptionMarksAgainstARisingPrice()
+    {
+        var p = new Position("AAPL  261218C00230000", 100);
+        p.Apply(Side.Sell, 10, 5.00m);
+        Assert.Equal(-10 * 6.00m * 100, p.MarketValue(6.00m));
+        Assert.Equal(-10 * 1.00m * 100, p.UnrealizedPnl(6.00m));
+        Assert.Equal(10 * 1.00m * 100, p.UnrealizedPnl(4.00m));
+    }
 }
 
 public class PreTradeRiskTests
