@@ -6,14 +6,14 @@
 <div class="d-flex flex-wrap gap-3 align-items-center mb-3">
     <h1 class="h4 mb-0">Trades</h1>
     <form method="get" class="d-flex gap-2">
-        <select class="form-select form-select-sm" name="underlying">
+        <select class="form-select form-select-sm" name="underlying" aria-label="Underlying">
             <option value="">All underlyings</option>
             @foreach (var s in Model.Underlyings)
             {
                 <option value="@s" selected="@(s == Model.Underlying)">@s</option>
             }
         </select>
-        <input class="form-control form-control-sm" name="trader" placeholder="Trader" value="@Model.Trader" />
+        <input class="form-control form-control-sm" name="trader" placeholder="Trader" aria-label="Trader" value="@Model.Trader" />
         <button class="btn btn-sm btn-outline-primary" type="submit">Filter</button>
     </form>
 </div>

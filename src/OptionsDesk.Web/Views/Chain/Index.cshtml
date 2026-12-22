@@ -9,7 +9,7 @@
     <h1 class="h4 mb-0">@u.Symbol <small class="text-muted">@u.Name</small></h1>
     <span>Spot <strong>@Fmt.Price(u.Spot)</strong></span>
     <form method="get" class="d-flex gap-2" id="chain-picker">
-        <select class="form-select form-select-sm" name="symbol" onchange="location.href = '/Chain/' + this.value">
+        <select class="form-select form-select-sm" name="symbol" aria-label="Underlying" onchange="location.href = '/Chain/' + this.value">
             @foreach (var other in Model.AllUnderlyings)
             {
                 <option value="@other.Symbol" selected="@(other.Symbol == u.Symbol)">@other.Symbol</option>
