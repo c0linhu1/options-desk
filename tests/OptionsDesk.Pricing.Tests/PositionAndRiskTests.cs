@@ -109,6 +109,32 @@ public class PreTradeRiskTests
         Assert.Empty(PreTradeRisk.Check(penny, ctx, Limits));
     }
 
+    [Fact]
+    public void AnOrderAtTheQuantityLimitPasses() => Assert.Empty(PreTradeRisk.Check(OptionOrder(quantity: 100), Ctx(), Limits));
+
+    [Fact]
+    public void StockUsesTheShareLimit() =>
+        AssertSingle(PreTradeRisk.Check(StockOrder(12_000, 50m), StockCtx(50m), Limits), "shares");
+
+    [Fact]
+    public void NotionalLimit() =>
+        AssertSingle(PreTradeRisk.Check(StockOrder(9_000, 120m), StockCtx(120m), Limits), "notional");
+
+    [Fact]
+    public void ReportsEveryLimitBroken()
+    {
+        var problems = PreTradeRisk.Check(OptionOrder(quantity: 150, price: 6.00m), Ctx(), Limits);
+        Assert.Equal(2, problems.Count);
+        Assert.Contains(problems, p => p.Contains("contracts"));
+        Assert.Contains(problems, p => p.Contains("from the mid"));
+    }
+
+    private static Order StockOrder(int quantity, decimal price) =>
+        new("XOM", Side.Buy, quantity, price, "trader1", "ACCT1", new DateOnly(2026, 10, 14));
+
+    private static RiskContext StockCtx(decimal mid) =>
+        new(Mid: mid, DeltaPerUnit: 1, VegaPerUnit: 0, UnderlyingDelta: 0, PortfolioVega: 0, IsOption: false);
+
     private static void AssertSingle(IReadOnlyList<string> problems, string expected)
     {
         var problem = Assert.Single(problems);
