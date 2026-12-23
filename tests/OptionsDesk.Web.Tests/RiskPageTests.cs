@@ -13,6 +13,16 @@ public class RiskPageTests : IDisposable
 
     public void Dispose() => _factory.Dispose();
 
+    [Fact]
+    public async Task EveryColumnHeaderHasText()
+    {
+        _factory.AddTrades((Call, Side.Buy, 10, 5.00m));
+
+        var html = await _factory.CreateClient().GetStringAsync("/Risk");
+        Assert.Contains("<th><span class=\"visually-hidden\">Scenarios link</span></th>", html);
+        Assert.DoesNotContain("<th></th>", html);
+    }
+
     [Theory]
     [InlineData("Buy")]
     [InlineData("Sell")] // short vega counts against the limit too
