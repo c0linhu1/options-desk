@@ -109,6 +109,14 @@ public class PreTradeRiskTests
         Assert.Empty(PreTradeRisk.Check(penny, ctx, Limits));
     }
 
+    [Fact]
+    public void SellingOverTheQuantityLimitIsRejectedToo()
+    {
+        // The size limit applies to either side, even when the sell brings the book's delta down.
+        var problems = PreTradeRisk.Check(OptionOrder(quantity: 150, side: Side.Sell), Ctx(underlyingDelta: 10_000), Limits);
+        AssertSingle(problems, "order of 150 contracts exceeds the 100 limit");
+    }
+
     private static void AssertSingle(IReadOnlyList<string> problems, string expected)
     {
         var problem = Assert.Single(problems);
