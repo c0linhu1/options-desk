@@ -45,4 +45,29 @@ public class QuoteBuilderTests
         Assert.Equal(0m, bid);
         Assert.True(ask > 0);
     }
+
+    [Fact]
+    public void AtThreeDollarsBothSidesAreOnNickels()
+    {
+        // The tick comes from the theo, so the bid is on a nickel even though it's below $3.
+        var (bid, ask) = QuoteBuilder.TwoSided(theo: 3.00);
+        Assert.Equal(2.90m, bid);
+        Assert.Equal(3.10m, ask);
+    }
+
+    [Fact]
+    public void JustBelowThreeDollarsBothSidesAreOnPennies()
+    {
+        // ... and the ask is on a penny even though it's above $3.
+        var (bid, ask) = QuoteBuilder.TwoSided(theo: 2.98);
+        Assert.Equal(2.92m, bid);
+        Assert.Equal(3.04m, ask);
+    }
+
+    [Theory]
+    [InlineData("2.999", "0.01")]
+    [InlineData("3.001", "0.05")]
+    public void TickSwitchesExactlyAtThreeDollars(string price, string tick) =>
+        Assert.Equal(decimal.Parse(tick, CultureInfo.InvariantCulture),
+            QuoteBuilder.Tick(price: decimal.Parse(price, CultureInfo.InvariantCulture)));
 }
