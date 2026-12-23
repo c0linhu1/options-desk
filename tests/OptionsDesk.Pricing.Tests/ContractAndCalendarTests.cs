@@ -41,6 +41,37 @@ public class OptionContractTests
         Assert.Equal(5m, put.Intrinsic(65m));
         Assert.Equal(0m, put.Intrinsic(75m));
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    [InlineData("TOOLONG")]
+    public void RejectsABadUnderlying(string underlying)
+    {
+        var e = Assert.Throws<ArgumentException>(
+            () => new OptionContract(underlying, new DateOnly(2026, 12, 18), 100m, OptionRight.Call));
+        Assert.Equal("underlying", e.ParamName);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-5)]
+    public void RejectsANonPositiveStrike(int strike)
+    {
+        var e = Assert.Throws<ArgumentOutOfRangeException>(
+            () => new OptionContract("AAPL", new DateOnly(2026, 12, 18), strike, OptionRight.Call));
+        Assert.Equal("strike", e.ParamName);
+    }
+
+    [Fact]
+    public void UpperCasesTheUnderlyingAndPadsAShortRoot()
+    {
+        var c = new OptionContract("f", new DateOnly(2026, 11, 20), 12.5m, OptionRight.Put);
+        Assert.Equal("F", c.Underlying);
+        Assert.Equal("F     261120P00012500", c.Symbol);
+        Assert.Equal(c.Symbol, c.ToString());
+        Assert.Equal(100, c.Multiplier);
+    }
 }
 
 public class MarketCalendarTests
