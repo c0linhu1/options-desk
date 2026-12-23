@@ -5,7 +5,7 @@ on:
   push:
     branches: [main, test-prod]
 
-# A newer push to the same PR or branch makes the older run pointless.
+# Cancel an older run once a newer push lands on the same PR or branch.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
