@@ -39,4 +39,30 @@ public class OrderTests
 
     [Fact]
     public void AFridayTradeSettlesOnMonday() => Assert.Equal(new DateOnly(2026, 10, 19), Make().SettleDate);
+
+    [Fact]
+    public void TheSmallestValidOrderIsAccepted()
+    {
+        var order = new Order(symbol: "KO", side: Side.Buy, quantity: 1, price: 0.01m, trader: "trader1",
+            account: "ACCT1", tradeDate: Friday);
+        Assert.Equal(1, order.Quantity);
+        Assert.Equal(0.01m, order.Price);
+    }
+
+    [Fact]
+    public void StockDefaultsToAMultiplierOfOne()
+    {
+        var order = new Order(symbol: "XOM", side: Side.Buy, quantity: 250, price: 41.10m, trader: "trader1",
+            account: "ACCT1", tradeDate: Friday);
+        Assert.Equal(1, order.Multiplier);
+        Assert.Equal(10_275.00m, order.Notional);
+    }
+
+    [Fact]
+    public void NotionalIsPositiveForASell()
+    {
+        var order = new Order(symbol: Call, side: Side.Sell, quantity: 3, price: 2.50m, trader: "trader1",
+            account: "ACCT1", tradeDate: Friday, multiplier: 100);
+        Assert.Equal(750m, order.Notional);
+    }
 }
