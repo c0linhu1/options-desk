@@ -102,6 +102,30 @@ public class ImpliedVolatilityTests
     {
         Assert.Throws<PricingException>(() => ImpliedVolatility.Solve(OptionRight.Call, 1, 100, 100, 0));
     }
+
+    [Fact]
+    public void NoArbitrageBoundsWithoutCarry()
+    {
+        Assert.Equal((10.0, 100.0), ImpliedVolatility.NoArbitrageBounds(OptionRight.Call, 100, 90, 1));
+        Assert.Equal((0.0, 90.0), ImpliedVolatility.NoArbitrageBounds(OptionRight.Put, 100, 90, 1));
+        Assert.Equal((10.0, 110.0), ImpliedVolatility.NoArbitrageBounds(OptionRight.Put, 100, 110, 1));
+    }
+
+    [Fact]
+    public void NoArbitrageBoundsDiscountTheStrikeAndTheDividend()
+    {
+        var (lower, upper) = ImpliedVolatility.NoArbitrageBounds(OptionRight.Call, 100, 90, 1, 0.05, 0.02);
+        Assert.Equal(100 * Math.Exp(-0.02) - 90 * Math.Exp(-0.05), lower, 12);
+        Assert.Equal(100 * Math.Exp(-0.02), upper, 12);
+    }
+
+    [Fact]
+    public void RejectsAPriceThatNeedsMoreThanTheMaximumVol()
+    {
+        // Inside the no-arbitrage range (below the spot of 100), but above the price at 500% vol (about 98.76).
+        var e = Assert.Throws<PricingException>(() => ImpliedVolatility.Solve(OptionRight.Call, 99.5, 100, 100, 1));
+        Assert.Contains("implies a vol above", e.Message);
+    }
 }
 
 public class BinomialTreeTests
