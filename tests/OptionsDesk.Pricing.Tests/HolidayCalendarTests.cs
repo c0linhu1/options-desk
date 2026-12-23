@@ -69,4 +69,28 @@ public class HolidayCalendarTests
         Assert.Throws<ArgumentOutOfRangeException>(() => MarketCalendar.HolidaysIn(2021));
         Assert.Throws<ArgumentOutOfRangeException>(() => MarketCalendar.IsBusinessDay(new DateOnly(2021, 12, 31)));
     }
+
+    [Fact]
+    public void SettlementSkipsAHolidayObservedOnFriday()
+    {
+        // July 4 2026 is a Saturday, so the exchange closes on Friday July 3.
+        Assert.True(MarketCalendar.IsHoliday(d: new DateOnly(2026, 7, 3)));
+        Assert.Equal(new DateOnly(2026, 7, 6), MarketCalendar.SettlementDate(tradeDate: new DateOnly(2026, 7, 2)));
+    }
+
+    [Fact]
+    public void SpecialClosureIsNotABusinessDay()
+    {
+        // The national day of mourning on Thursday Jan 9 2025 closed the exchange.
+        Assert.False(MarketCalendar.IsBusinessDay(d: new DateOnly(2025, 1, 9)));
+        Assert.Equal(new DateOnly(2025, 1, 10), MarketCalendar.SettlementDate(tradeDate: new DateOnly(2025, 1, 8)));
+    }
+
+    [Fact]
+    public void SettlementCountsOnlyBusinessDays()
+    {
+        // From Thursday Dec 24 2026, T+2 skips Christmas (Friday) and the weekend.
+        Assert.Equal(new DateOnly(2026, 12, 29),
+            MarketCalendar.SettlementDate(tradeDate: new DateOnly(2026, 12, 24), days: 2));
+    }
 }
