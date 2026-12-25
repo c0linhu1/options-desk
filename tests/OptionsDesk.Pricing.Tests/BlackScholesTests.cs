@@ -145,4 +145,30 @@ public class BinomialTreeTests
         Assert.True(american > european + 0.1, $"american {american} vs european {european}");
         Assert.True(american >= 10, "never worth less than exercising now");
     }
+
+    [Theory]
+    [InlineData(OptionRight.Call, 110, 10)]
+    [InlineData(OptionRight.Call, 90, 0)]
+    [InlineData(OptionRight.Put, 90, 10)]
+    [InlineData(OptionRight.Put, 110, 0)]
+    public void ExpiredOptionIsWorthIntrinsic(OptionRight right, double spot, double expected)
+    {
+        var price = BinomialTree.AmericanPrice(right: right, spot: spot, strike: 100, t: 0, vol: 0.2, rate: 0.05);
+        Assert.Equal(expected: expected, actual: price, precision: 10);
+    }
+
+    [Fact]
+    public void TooFewStepsForTheDriftIsRejected()
+    {
+        // At 1% vol and a 10% rate, a year in 10 steps grows about 1% a step but moves up only about 0.3%,
+        // so the up probability is over 1. The default 400 steps are fine enough for the same option.
+        var e = Assert.Throws<PricingException>(() => BinomialTree.AmericanPrice(
+            right: OptionRight.Call, spot: 100, strike: 100, t: 1, vol: 0.01, rate: 0.10, steps: 10));
+        Assert.Contains(expectedSubstring: "use more steps", actualString: e.Message);
+
+        var european = BlackScholes.Price(right: OptionRight.Call, spot: 100, strike: 100, t: 1, vol: 0.01, rate: 0.10);
+        var american = BinomialTree.AmericanPrice(
+            right: OptionRight.Call, spot: 100, strike: 100, t: 1, vol: 0.01, rate: 0.10);
+        Assert.Equal(expected: european, actual: american, precision: 2);
+    }
 }
